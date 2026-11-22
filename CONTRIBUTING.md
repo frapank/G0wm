@@ -16,9 +16,9 @@ from upstream.
 
 Once, to set things up:
 
-1. Fork the repository on GitHub
-2. `git clone https://github.com/username/G0wm && cd G0wm`
-3. `git remote add upstream https://github.com/frapank/G0wm`
+1. Fork the repository on Codeberg
+2. `git clone https://codeberg.org/username/G0wm && cd G0wm`
+3. `git remote add upstream https://codeberg.org/frapank/G0wm`
 
 Then, for each change:
 

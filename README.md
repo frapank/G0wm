@@ -94,4 +94,4 @@ Credits and patch authors are in [docs/credits.md](docs/credits.md).
 [Build]: docs/building.md
 [Troubleshooting]: docs/troubleshooting.md
 [Configure]: docs/settings.md
-[Release]: https://github.com/frapank/G0wm/releases/latest
+[Release]: https://codeberg.org/frapank/G0wm/releases/latest

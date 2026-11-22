@@ -1,6 +1,6 @@
 version = 1
 SPDX-PackageName = "g0wm"
-SPDX-PackageDownloadLocation = "https://github.com/frapank/G0wm"
+SPDX-PackageDownloadLocation = "https://codeberg.org/frapank/G0wm"
 
 # the parts of dwl that came from dwm, sway and tinywl
 [[annotations]]

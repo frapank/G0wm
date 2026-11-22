@@ -5,7 +5,7 @@ Version:        @VERSION@
 Release:        1
 Summary:        A personal Wayland desktop environment
 License:        GPL-3.0-or-later AND MIT AND CC0-1.0 AND HPND-sell-variant
-URL:            https://github.com/frapank/G0wm
+URL:            https://codeberg.org/frapank/G0wm
 BuildArch:      @ARCH@
 
 # wlroots 0.20 minimums, as Fedora or openSUSE name them
