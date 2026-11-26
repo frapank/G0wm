@@ -390,6 +390,10 @@ static void settings_write_opacity(const Settings* values)
     settings_write_number("opacity_unfocus", values->opacity.unfocus);
     settings_put_note("opacity_deco", "bar, title bars and borders");
     settings_write_number("opacity_deco", values->opacity.decorations);
+    settings_put_note("opacity_bar", "below 0 follows opacity_deco");
+    settings_write_number("opacity_bar", values->opacity.bar);
+    settings_write_number("opacity_title", values->opacity.title);
+    settings_write_number("opacity_border", values->opacity.border);
 #ifdef INTEGRATED_BACKGROUND
     settings_put_note("opacity_type", "normal or blur");
     settings_write_string("opacity_type",

@@ -384,6 +384,9 @@ static const Settings default_settings = {
         .focus = 1.00f,
         .unfocus = 1.00f,
         .decorations = 1.00f, // bar, title bars and borders
+        .bar = -1.0f, // below 0 follows decorations
+        .title = -1.0f,
+        .border = -1.0f,
 #ifdef INTEGRATED_BACKGROUND
         .type = OPACITY_MODE_NORMAL, // or OPACITY_MODE_BLUR
         .blur_radius = 15,

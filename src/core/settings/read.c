@@ -582,6 +582,12 @@ static void settings_apply_opacity(LoadedSettings* loaded, const struct scfg_blo
         (float)settings_get_bounded(block, "opacity_unfocus", 0, 1, loaded->values.opacity.unfocus);
     loaded->values.opacity.decorations = (float)settings_get_bounded(
         block, "opacity_deco", 0, 1, loaded->values.opacity.decorations);
+    loaded->values.opacity.bar =
+        (float)settings_get_bounded(block, "opacity_bar", -1, 1, loaded->values.opacity.bar);
+    loaded->values.opacity.title =
+        (float)settings_get_bounded(block, "opacity_title", -1, 1, loaded->values.opacity.title);
+    loaded->values.opacity.border =
+        (float)settings_get_bounded(block, "opacity_border", -1, 1, loaded->values.opacity.border);
 #ifdef INTEGRATED_BACKGROUND
     loaded->values.opacity.type = settings_get_enum(block, "opacity_type", settings_opacity_kinds,
                                                     loaded->values.opacity.type, "kind of opacity");

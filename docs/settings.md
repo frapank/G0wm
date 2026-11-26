@@ -315,6 +315,9 @@ something else, like math or a web search.
 | `opacity_focus` | `1.0` | Opacity of the focused window, from `0` to `1`. |
 | `opacity_unfocus` | `1.0` | Opacity of the other windows. |
 | `opacity_deco` | `1.0` | Opacity of the bar, the title bars and the borders. |
+| `opacity_bar` | `-1` | Opacity of the bar. Below `0` it follows `opacity_deco`. |
+| `opacity_title` | `-1` | Opacity of the title bars. Below `0` it follows `opacity_deco`. |
+| `opacity_border` | `-1` | Opacity of the borders. Below `0` it follows `opacity_deco`. |
 | `opacity_type` <sup>integrated background</sup> | `normal` | `normal`, or `blur` to blur what is behind a transparent window. |
 | `blur_radius` <sup>integrated background</sup> | `15` | Blur radius, in pixels. |
 | `blur_passes` <sup>integrated background</sup> | `1` | Blur passes. More passes give a smoother blur and cost more. |
