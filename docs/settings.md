@@ -141,6 +141,8 @@ Borders, gaps and title bars.
 | `cornerpx` | `0` | Corner radius, in pixels. `0` for square corners. |
 | `gaps` | `1` | Whether the gaps are on at startup. Toggled with `togglegaps`. |
 | `gappx` | `3` | Gap size, in pixels. |
+| `gappx_inner` | `-1` | Gap between windows, in pixels. Below `0` it follows `gappx`. |
+| `gappx_outer` | `-1` | Gap along the screen edges, in pixels. Below `0` it follows `gappx`. |
 | `smartgaps` | `false` | No gaps when there is only one window. |
 | `titlebar` | `true` | Show a title bar on the windows. Toggled with `toggletitlebar`. |
 | `titlepadding` | `6` | Extra height of the title bar, in pixels. |

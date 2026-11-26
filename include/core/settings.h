@@ -144,6 +144,8 @@ typedef struct {
     unsigned int corner_radius;
     int gaps;
     unsigned int gap_size;
+    int gap_inner;
+    int gap_outer;
     int smart_gaps;
     int title_bar;
     unsigned int title_padding;

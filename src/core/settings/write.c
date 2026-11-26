@@ -247,6 +247,10 @@ static void settings_write_windows(const Settings* values)
     settings_write_int("cornerpx", values->windows.corner_radius);
     settings_write_int("gaps", values->windows.gaps);
     settings_write_int("gappx", values->windows.gap_size);
+    settings_put_note("gappx_inner",
+                      "between windows, outer at the screen edges, -1 follows gappx");
+    settings_write_int("gappx_inner", values->windows.gap_inner);
+    settings_write_int("gappx_outer", values->windows.gap_outer);
     settings_write_bool("smartgaps", values->windows.smart_gaps);
     settings_write_bool("titlebar", values->windows.title_bar);
     settings_write_int("titlepadding", values->windows.title_padding);

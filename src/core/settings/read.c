@@ -409,6 +409,10 @@ static void settings_apply_windows(LoadedSettings* loaded, const struct scfg_blo
     loaded->values.windows.gaps = settings_get_int(block, "gaps", loaded->values.windows.gaps);
     loaded->values.windows.gap_size =
         settings_get_uint(block, "gappx", loaded->values.windows.gap_size);
+    loaded->values.windows.gap_inner =
+        settings_get_int(block, "gappx_inner", loaded->values.windows.gap_inner);
+    loaded->values.windows.gap_outer =
+        settings_get_int(block, "gappx_outer", loaded->values.windows.gap_outer);
     loaded->values.windows.smart_gaps =
         settings_get_bool(block, "smartgaps", loaded->values.windows.smart_gaps);
     loaded->values.windows.title_bar =
