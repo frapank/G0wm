@@ -1,0 +1,52 @@
+# Builds the tarball, .deb and .rpm when a release is published and attaches
+# them to it through the Forgejo API. Building the bundled wlroots is heavy:
+# if it does not fit in codeberg-medium's 10 minutes, point runs-on at a
+# self-hosted runner.
+name: Release
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  packages:
+    name: tarball, .deb and .rpm
+    runs-on: codeberg-medium
+    container:
+      image: ubuntu:26.04
+    steps:
+      - name: Install git and node for the checkout, curl for the upload
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates nodejs curl
+      - uses: https://data.forgejo.org/actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Let git read the checkout
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: ./.forgejo/actions/ubuntu-deps
+      - name: Build with wlroots and libscfg inside the binary
+        run: ./configure --bundle-deps
+      - run: make -j"$(nproc)"
+      - name: Smoke test the binary
+        run: |
+          out=$(./g0wm -v 2>&1) || true
+          printf '%s\n' "$out"
+          case $out in g0wm\ *) ;; *) echo "g0wm -v did not run" >&2; exit 1 ;; esac
+      - name: Build the tarball, .deb and .rpm
+        run: make packages MAINTAINER="g0wm <noreply@codeberg.org>"
+      - name: Write the checksums
+        working-directory: build/pkg
+        run: sha256sum g0wm-*.tar.gz g0wm_*.deb g0wm-*.rpm | tee SHA256SUMS
+      - name: Attach the files to the release
+        env:
+          TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ github.event.release.id }}
+        working-directory: build/pkg
+        run: |
+          api="$GITHUB_SERVER_URL/api/v1/repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets"
+          for f in g0wm-*.tar.gz g0wm_*.deb g0wm-*.rpm SHA256SUMS; do
+            echo "Uploading $f"
+            curl -fsS -X POST -H "Authorization: token $TOKEN" \
+              -F "attachment=@$f" "$api?name=$f" >/dev/null
+          done

@@ -46,7 +46,7 @@ make install
 ```
 
 This needs git, Meson, Ninja and wlroots' build dependencies. The Ubuntu
-package list is in [the CI action](../.github/actions/ubuntu-deps/action.yml).
+package list is in [the CI action](../.forgejo/actions/ubuntu-deps/action.yml).
 Only wlroots and libscfg go inside the binary; the other libraries still
 come from your system. The build log is in `subprojects/build.log`.
 

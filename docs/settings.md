@@ -79,8 +79,8 @@ Fonts, colors and tags.
 <!--
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="../.github/assets/look-dark.png">
-    <img src="../.github/assets/look-light.png" alt="g0wm with the default look" width="800">
+    <source media="(prefers-color-scheme: dark)" srcset="../.forgejo/assets/look-dark.png">
+    <img src="../.forgejo/assets/look-light.png" alt="g0wm with the default look" width="800">
   </picture>
 </p>
 -->
@@ -89,8 +89,8 @@ Fonts, colors and tags.
 | --- | --- | --- |
 | `fonts` | `monospace:size=10` | Fonts for the bar and the title bars. If the first one is missing a character, the next ones are tried. |
 | `colors` | | Color schemes, see [colors](#colors). |
-| `rootcolor` | <img src="../.github/assets/color-000000.svg" width="12" height="12"> `#000000ff` | Background color when there is no wallpaper. |
-| `fullscreen_bg` | <img src="../.github/assets/color-000000.svg" width="12" height="12"> `#000000ff` | Color behind a fullscreen window smaller than the output. |
+| `rootcolor` | <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` | Background color when there is no wallpaper. |
+| `fullscreen_bg` | <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` | Color behind a fullscreen window smaller than the output. |
 | `wallpaper` <sup>integrated background</sup> | empty | Path of the wallpaper image. Empty for none. |
 | `tags` | `1` to `9` | Names of the tags, in order. At most 31 are used. |
 
@@ -112,19 +112,19 @@ look {
 
 | Scheme | Used for | Default (fg · bg · border) |
 | --- | --- | --- |
-| `norm` | Bar, tags and unfocused window borders | <img src="../.github/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.github/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.github/assets/color-000000.svg" width="12" height="12"> `#000000ff` |
-| `sel` | Selected tag and focused window border | <img src="../.github/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.github/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.github/assets/color-000000.svg" width="12" height="12"> `#000000ff` |
-| `urg` | Urgent tags and windows | <img src="../.github/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.github/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.github/assets/color-ff0000.svg" width="12" height="12"> `#ff0000ff` |
-| `title` | Title bar of an unfocused window | <img src="../.github/assets/color-888888.svg" width="12" height="12"> `#888888ff` · <img src="../.github/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.github/assets/color-000000.svg" width="12" height="12"> `#000000ff` |
-| `titlesel` | Title bar of the focused window | <img src="../.github/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.github/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.github/assets/color-000000.svg" width="12" height="12"> `#000000ff` |
-| `status` | Status text | <img src="../.github/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.github/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.github/assets/color-000000.svg" width="12" height="12"> `#000000ff` |
-| `notify` | Notifications, normal urgency | <img src="../.github/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.github/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.github/assets/color-e5a50a.svg" width="12" height="12"> `#e5a50aff` |
-| `notifylow` | Notifications, low urgency | <img src="../.github/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.github/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.github/assets/color-2ec27e.svg" width="12" height="12"> `#2ec27eff` |
-| `notifycrit` | Notifications, critical urgency | <img src="../.github/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.github/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.github/assets/color-e01b24.svg" width="12" height="12"> `#e01b24ff` |
-| `runner` | Runner prompt | <img src="../.github/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.github/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.github/assets/color-000000.svg" width="12" height="12"> `#000000ff` |
-| `runnersuggest` | Runner suggestion and placeholder | <img src="../.github/assets/color-aaaaaa.svg" width="12" height="12"> `#aaaaaaff` · <img src="../.github/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.github/assets/color-000000.svg" width="12" height="12"> `#000000ff` |
-| `runnersel` | Selected runner entry | <img src="../.github/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.github/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.github/assets/color-000000.svg" width="12" height="12"> `#000000ff` |
-| `runnericon` | Stand-in for a missing runner icon | <img src="../.github/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.github/assets/color-2e2e2e.svg" width="12" height="12"> `#2e2e2eff` · <img src="../.github/assets/color-4a4a4a.svg" width="12" height="12"> `#4a4a4aff` |
+| `norm` | Bar, tags and unfocused window borders | <img src="../.forgejo/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` |
+| `sel` | Selected tag and focused window border | <img src="../.forgejo/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` |
+| `urg` | Urgent tags and windows | <img src="../.forgejo/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.forgejo/assets/color-ff0000.svg" width="12" height="12"> `#ff0000ff` |
+| `title` | Title bar of an unfocused window | <img src="../.forgejo/assets/color-888888.svg" width="12" height="12"> `#888888ff` · <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` |
+| `titlesel` | Title bar of the focused window | <img src="../.forgejo/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` |
+| `status` | Status text | <img src="../.forgejo/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` |
+| `notify` | Notifications, normal urgency | <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.forgejo/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.forgejo/assets/color-e5a50a.svg" width="12" height="12"> `#e5a50aff` |
+| `notifylow` | Notifications, low urgency | <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.forgejo/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.forgejo/assets/color-2ec27e.svg" width="12" height="12"> `#2ec27eff` |
+| `notifycrit` | Notifications, critical urgency | <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.forgejo/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.forgejo/assets/color-e01b24.svg" width="12" height="12"> `#e01b24ff` |
+| `runner` | Runner prompt | <img src="../.forgejo/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` |
+| `runnersuggest` | Runner suggestion and placeholder | <img src="../.forgejo/assets/color-aaaaaa.svg" width="12" height="12"> `#aaaaaaff` · <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` |
+| `runnersel` | Selected runner entry | <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.forgejo/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` |
+| `runnericon` | Stand-in for a missing runner icon | <img src="../.forgejo/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.forgejo/assets/color-2e2e2e.svg" width="12" height="12"> `#2e2e2eff` · <img src="../.forgejo/assets/color-4a4a4a.svg" width="12" height="12"> `#4a4a4aff` |
 
 For notifications, the border color is the little urgency line.
 
@@ -146,12 +146,12 @@ Borders, gaps and title bars.
 | `titlepadding` | `6` | Extra height of the title bar, in pixels. |
 | `titlecenter` | `true` | Center the title text. |
 | `titleclose` | `true` | Show a close button on the title bar while the pointer is over it. |
-| `titleclosecolor` | <img src="../.github/assets/color-ff5f57.svg" width="12" height="12"> `#ff5f57ff` | Color of the close button. |
+| `titleclosecolor` | <img src="../.forgejo/assets/color-ff5f57.svg" width="12" height="12"> `#ff5f57ff` | Color of the close button. |
 | `privatetitle` | `{app}` | Shown instead of the title of a private window in screen sharing (title bar, tabs and bar), in the runner and in the window list given to other apps. Your screen keeps the real title. `{app}` is replaced by the app id. |
-| `privatecolor` | <img src="../.github/assets/color-9b59f6.svg" width="12" height="12"> `#9b59f6ff` | Color of the dot on a private window. |
+| `privatecolor` | <img src="../.forgejo/assets/color-9b59f6.svg" width="12" height="12"> `#9b59f6ff` | Color of the dot on a private window. |
 | `privateround` | `-1` | Roundness of that dot, from `0` (square) to `1` (round). Below `0` it follows `bartagdotround`. |
 | `alwaysprivate` | `false` | Every window opens private and `toggleprivate` makes it public instead, marked by a dot in `publiccolor`. Changing it on reload resets all the open windows. |
-| `publiccolor` | <img src="../.github/assets/color-5bc8f5.svg" width="12" height="12"> `#5bc8f5ff` | Color of the dot on a public window, with `alwaysprivate` on. |
+| `publiccolor` | <img src="../.forgejo/assets/color-5bc8f5.svg" width="12" height="12"> `#5bc8f5ff` | Color of the dot on a public window, with `alwaysprivate` on. |
 | `movethreshold` | `4` | Pixels to drag a title bar before the window starts moving. |
 | `movesnap` | `12` | Distance in pixels at which a moved floating window sticks to an edge. `0` turns it off. |
 

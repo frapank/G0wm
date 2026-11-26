@@ -1,5 +1,5 @@
 <div align="center">
-  <img src=".github/assets/logo.webp" alt="G0wm Logo" width="120"/>
+  <img src=".forgejo/assets/logo.webp" alt="G0wm Logo" width="120"/>
 
 # G0 Window Manager
 
@@ -74,12 +74,12 @@ If the session doesn't show up or something won't start, see
 
 <table>
   <tr>
-    <td width="50%"><a href=".github/assets/floating-blue.webp"><img src=".github/assets/floating-blue.webp" alt="g0wm with floating windows and a blue theme" width="100%"/></a></td>
-    <td width="50%"><a href=".github/assets/tiling-runner.webp"><img src=".github/assets/tiling-runner.webp" alt="g0wm in the tiling layout with the runner open" width="100%"/></a></td>
+    <td width="50%"><a href=".forgejo/assets/floating-blue.webp"><img src=".forgejo/assets/floating-blue.webp" alt="g0wm with floating windows and a blue theme" width="100%"/></a></td>
+    <td width="50%"><a href=".forgejo/assets/tiling-runner.webp"><img src=".forgejo/assets/tiling-runner.webp" alt="g0wm in the tiling layout with the runner open" width="100%"/></a></td>
   </tr>
   <tr>
-    <td><a href=".github/assets/floating-green.webp"><img src=".github/assets/floating-green.webp" alt="g0wm with a green theme and cmatrix" width="100%"/></a></td>
-    <td><a href=".github/assets/tabbed.webp"><img src=".github/assets/tabbed.webp" alt="g0wm in the tabbed layout" width="100%"/></a></td>
+    <td><a href=".forgejo/assets/floating-green.webp"><img src=".forgejo/assets/floating-green.webp" alt="g0wm with a green theme and cmatrix" width="100%"/></a></td>
+    <td><a href=".forgejo/assets/tabbed.webp"><img src=".forgejo/assets/tabbed.webp" alt="g0wm in the tabbed layout" width="100%"/></a></td>
   </tr>
 </table>
 

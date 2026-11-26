@@ -1,0 +1,55 @@
+# CI on Codeberg's shared runners. They run on fair use with hard time
+# limits (tiny 2 min, small 5 min, medium 10 min), so this keeps to the
+# builds that catch most breakage. The sanitizer, LTO and packaging builds
+# are better run locally or on a self-hosted runner.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: build (${{ matrix.cc }})
+    runs-on: codeberg-medium
+    container:
+      image: archlinux:base-devel
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      # checkout is a JavaScript action, so the container needs node
+      - name: Install git and node for the checkout
+        run: pacman -Syu --noconfirm --needed git nodejs
+      - uses: https://data.forgejo.org/actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./.forgejo/actions/arch-deps
+      - run: ./configure --compiler=${{ matrix.cc }}
+      - run: make -j"$(nproc)"
+      - run: make test
+      - name: Smoke test the binary
+        run: |
+          out=$(./g0wm -v 2>&1) || true
+          printf '%s\n' "$out"
+          case $out in g0wm\ *) ;; *) echo "g0wm -v did not run" >&2; exit 1 ;; esac
+
+  lint:
+    name: format, shellcheck, man page, reuse
+    runs-on: codeberg-small
+    steps:
+      - uses: https://data.forgejo.org/actions/checkout@v4
+      - name: Install the tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends shellcheck mandoc python3-venv
+          python3 -m venv "$HOME/venv"
+          "$HOME/venv/bin/pip" install "clang-format==21.1.7" reuse
+          echo "$HOME/venv/bin" >> "$GITHUB_PATH"
+      - run: make format-check
+      - run: make shellcheck
+      - run: mandoc -T lint -W warning docs/g0wm.1
+      - run: reuse lint

@@ -1,4 +1,4 @@
-# Mechanical changes, skipped by git blame and by GitHub's blame view.
+# Mechanical changes, skipped by git blame and by Forgejo's blame view.
 # git config blame.ignoreRevsFile .git-blame-ignore-revs uses it locally.
 
 # Switch to REUSE licensing

@@ -90,7 +90,7 @@ SPDX-License-Identifier = "GPL-3.0-or-later"
 
 [[annotations]]
 path = [
-    ".clang-format", ".editorconfig", ".git-blame-ignore-revs", ".github/**",
+    ".clang-format", ".editorconfig", ".git-blame-ignore-revs", ".forgejo/**",
     "*.md", "docs/*.md",
     "configure", "packaging/**",
 ]
