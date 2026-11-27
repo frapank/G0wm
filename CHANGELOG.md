@@ -1,5 +1,42 @@
 # Changelog
 
+## 1.4.0 - 2026-11-28
+
+### Added
+
+- Multi-tap key and button bindings: add `*2`, `*3` or another count to a
+  binding, including a modifier tapped on its own. The interval between taps
+  is `tap_delay`
+- `gappx_inner` and `gappx_outer` for the gaps between windows and along the
+  screen edges
+- `opacity_bar`, `opacity_title` and `opacity_border` for the bar, title bars
+  and borders
+- `bar`, `tagempty`, `tagocc`, `tagsel` and `tagurg` colors for the bar and
+  the tags
+- `border`, `bordersel` and `borderurg` colors for the window borders
+- `traymenu` and `traymenusel` colors for the tray menu, and `titleurg` for
+  the title bar of an urgent window
+- `barradius`, `barmarginx`, `barmarginy`, `barcontentpad` and
+  `barsectiongap` for the bar corners, margins, padding and the space between
+  its sections
+- `titleheight` to set the title bar height as a multiple of the font height
+
+### Changed
+
+- Each new setting follows the one it splits from (`gappx`, `opacity_deco`,
+  `norm`, `sel`, `urg`, `cornerpx`, `barpadding`), so existing configs look
+  the same
+- New windows open at their layout size and are shown once the layout is
+  ready, instead of resizing on screen
+- The project moved to Codeberg: CI and release packages run on Forgejo
+  Actions, and the CodeQL and Dependabot jobs are gone
+- New README screenshots
+
+### Fixed
+
+- Closing a tiled window flickered
+- The title bar covered the inner curves of the upper window corners
+
 ## 1.3.2 - 2026-11-19
 
 ### Changed
