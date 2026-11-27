@@ -161,6 +161,7 @@ typedef struct {
     int smart_gaps;
     int title_bar;
     unsigned int title_padding;
+    float title_height;
     int title_center;
     int title_close;
     uint32_t title_close_color;

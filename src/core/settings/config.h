@@ -293,6 +293,7 @@ static const Settings default_settings = {
         .smart_gaps = 0,
         .title_bar = 1,
         .title_padding = 6,
+        .title_height = 0.0f,
         .title_center = 1,
         .title_close = 1, // shown with the pointer over it
         .title_close_color = 0xff5f57ff,

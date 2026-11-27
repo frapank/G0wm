@@ -894,6 +894,11 @@ void bar_update(Monitor* monitor)
         (int)((float)monitor->bar_metrics.height_px / monitor->wlr_output->scale);
     monitor->titlebar_metrics.height_px =
         monitor->draw_context->font->height + (int)settings->windows.title_padding;
+    if (settings->windows.title_height > 0)
+        monitor->titlebar_metrics.height_px =
+            MAX((int)((float)monitor->draw_context->font->height * settings->windows.title_height +
+                      0.5f),
+                monitor->draw_context->font->height);
     monitor->titlebar_metrics.logical_height =
         (int)((float)monitor->titlebar_metrics.height_px / monitor->wlr_output->scale);
 

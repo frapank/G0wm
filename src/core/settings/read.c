@@ -419,6 +419,8 @@ static void settings_apply_windows(LoadedSettings* loaded, const struct scfg_blo
         settings_get_bool(block, "titlebar", loaded->values.windows.title_bar);
     loaded->values.windows.title_padding =
         settings_get_uint(block, "titlepadding", loaded->values.windows.title_padding);
+    loaded->values.windows.title_height =
+        (float)settings_get_number(block, "titleheight", loaded->values.windows.title_height);
     loaded->values.windows.title_center =
         settings_get_bool(block, "titlecenter", loaded->values.windows.title_center);
     loaded->values.windows.title_close =

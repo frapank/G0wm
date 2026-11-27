@@ -256,6 +256,8 @@ static void settings_write_windows(const Settings* values)
     settings_write_bool("smartgaps", values->windows.smart_gaps);
     settings_write_bool("titlebar", values->windows.title_bar);
     settings_write_int("titlepadding", values->windows.title_padding);
+    settings_put_note("titleheight", "times the font height, 0 follows titlepadding");
+    settings_write_number("titleheight", values->windows.title_height);
     settings_write_bool("titlecenter", values->windows.title_center);
     settings_put_note("titleclose", "shown with the pointer over it");
     settings_write_bool("titleclose", values->windows.title_close);
