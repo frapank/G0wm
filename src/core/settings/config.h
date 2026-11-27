@@ -272,6 +272,7 @@ static const Settings default_settings = {
             [COLOR_SCHEME_RUNNER_SELECTED] = { 0x000000ff, 0xffffffff, 0x000000ff },
             /* the stand in for a missing icon */
             [COLOR_SCHEME_RUNNER_ICON] = { 0xffffffff, 0x2e2e2eff, 0x4a4a4aff },
+            /* the rest are 0, following norm, sel and urg */
         },
         .root_color = COLOR(0x000000ff),
         .fullscreen_color = { 0.0f, 0.0f, 0.0f, 1.0f },

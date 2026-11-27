@@ -193,7 +193,7 @@ uint32_t* bar_opaque_scheme(int scheme)
 {
     static uint32_t schemes[COLOR_SCHEME_COUNT][3];
 
-    memcpy(schemes[scheme], settings->look.colors[scheme], sizeof(schemes[scheme]));
+    memcpy(schemes[scheme], settings_scheme(scheme), sizeof(schemes[scheme]));
     schemes[scheme][ColBg] |= 0xff;
     return schemes[scheme];
 }
@@ -386,7 +386,7 @@ static int bar_draw_notification_dot(Monitor* monitor, int x, int free_width)
         return 0;
     if (settings->notifications.dot == NOTIFICATION_DOT_RIGHT)
         x += free_width - width;
-    drwl_setscheme(monitor->draw_context, settings->look.colors[COLOR_SCHEME_NORMAL]);
+    drwl_setscheme(monitor->draw_context, settings_scheme(COLOR_SCHEME_BAR));
     drwl_rect(monitor->draw_context, x, 0, width, monitor->bar_metrics.height_px, 1, 1);
     bar_draw_pill(monitor, x + monitor->horizontal_padding / 2,
                   (monitor->bar_metrics.height_px - dot_size) / 2, dot_size, dot_size,
@@ -407,10 +407,10 @@ static void bar_draw_window_title(Monitor* monitor,
     const int box_y =
         (monitor->bar_metrics.height_px - monitor->draw_context->font->height) / 2 + box_inset;
     const double box_radius = settings->bar.box_radius * monitor->wlr_output->scale;
-    const int scheme = selected ? COLOR_SCHEME_SELECTED : COLOR_SCHEME_NORMAL;
+    const int scheme = selected ? COLOR_SCHEME_SELECTED : COLOR_SCHEME_BAR;
 
     drwl_setscheme(monitor->draw_context,
-                   shared ? bar_opaque_scheme(scheme) : settings->look.colors[scheme]);
+                   shared ? bar_opaque_scheme(scheme) : settings_scheme(scheme));
     drwl_text(monitor->draw_context, x, 0, width, monitor->bar_metrics.height_px,
               monitor->horizontal_padding / 2,
               shared ? privacy_share_title(client) : client_get_title(client), 0);
@@ -437,7 +437,7 @@ static void bar_draw_shared_notification(Monitor* monitor,
     } else if (settings->bar.window_title && focused) {
         bar_draw_window_title(monitor, focused, 0, width, selected, true);
     } else {
-        drwl_setscheme(monitor->draw_context, bar_opaque_scheme(COLOR_SCHEME_NORMAL));
+        drwl_setscheme(monitor->draw_context, bar_opaque_scheme(COLOR_SCHEME_BAR));
         drwl_rect(monitor->draw_context, 0, 0, width, monitor->bar_metrics.height_px, 1, 1);
     }
 }
@@ -535,16 +535,18 @@ static void bar_draw_contents(Monitor* monitor, bool draw_titles)
         int tag_w = bar_tag_dot(monitor, target, i, &dot_size, &dot_lead, &dot_width);
         uint32_t color;
 
-        drwl_setscheme(monitor->draw_context, settings->look.colors[COLOR_SCHEME_NORMAL]);
+        drwl_setscheme(monitor->draw_context, settings_scheme(COLOR_SCHEME_BAR));
         drwl_rect(monitor->draw_context, cur_x, 0, tag_w, monitor->bar_metrics.height_px, 1, 1);
         if (urgent & tag_bit) {
-            color = settings->look.colors[COLOR_SCHEME_URGENT][ColBorder];
+            color = settings_scheme(COLOR_SCHEME_TAG_URGENT)[ColBorder];
         } else if (target->tagsets[target->selected_tagset_index] & tag_bit)
-            color = settings->look.colors[COLOR_SCHEME_SELECTED][ColFg];
+            color = settings_scheme(COLOR_SCHEME_TAG_SELECTED)[ColFg];
         else if (occupied & tag_bit)
-            color = settings->look.colors[COLOR_SCHEME_NORMAL][ColFg];
-        else /* empty */
-            color = bar_fade(settings->look.colors[COLOR_SCHEME_NORMAL][ColFg]);
+            color = settings_scheme(COLOR_SCHEME_TAG_OCCUPIED)[ColFg];
+        else if (settings->look.colors[COLOR_SCHEME_TAG_EMPTY][ColFg])
+            color = settings->look.colors[COLOR_SCHEME_TAG_EMPTY][ColFg];
+        else /* empty, faded norm */
+            color = bar_fade(settings_scheme(COLOR_SCHEME_TAG_EMPTY)[ColFg]);
         const int dot_x = cur_x + dot_lead;
         const int dot_y = (monitor->bar_metrics.height_px - dot_size) / 2;
         bool overlay = false;
@@ -583,24 +585,31 @@ static void bar_draw_contents(Monitor* monitor, bool draw_titles)
         uint32_t tag_bit = 1u << i;
         int tag_w = TEXTW(monitor, settings->look.tags[i]);
 
-        drwl_setscheme(
-            monitor->draw_context,
-            settings->look.colors[target->tagsets[target->selected_tagset_index] & tag_bit
-                                      ? COLOR_SCHEME_SELECTED
-                                      : COLOR_SCHEME_NORMAL]);
+        int scheme = target->tagsets[target->selected_tagset_index] & tag_bit
+                         ? COLOR_SCHEME_TAG_SELECTED
+                     : occupied & tag_bit ? COLOR_SCHEME_TAG_OCCUPIED
+                                          : COLOR_SCHEME_TAG_EMPTY;
+        /* an urgent tag is drawn inverted, unless tagurg has colors for it */
+        int invert = (urgent & tag_bit) != 0;
+        if (invert && (settings->look.colors[COLOR_SCHEME_TAG_URGENT][ColFg] ||
+                       settings->look.colors[COLOR_SCHEME_TAG_URGENT][ColBg])) {
+            scheme = COLOR_SCHEME_TAG_URGENT;
+            invert = 0;
+        }
+        drwl_setscheme(monitor->draw_context, settings_scheme(scheme));
         drwl_text(monitor->draw_context, cur_x, 0, tag_w, monitor->bar_metrics.height_px,
-                  monitor->horizontal_padding / 2, settings->look.tags[i], urgent & tag_bit);
+                  monitor->horizontal_padding / 2, settings->look.tags[i], invert);
         if (occupied & tag_bit)
             bar_draw_pill(monitor, cur_x + tag_w - text_inset - marker_size, text_inset_y,
                           marker_size, marker_size, marker_radius,
                           !(is_selected && focused && focused->tags & tag_bit),
-                          monitor->draw_context->scheme[urgent & tag_bit ? ColBg : ColFg]);
+                          monitor->draw_context->scheme[invert ? ColBg : ColFg]);
         cur_x += tag_w;
     }
     if (settings->bar.layout_symbol) {
         int symbol_w = TEXTW(monitor, target->layout_symbol);
 
-        drwl_setscheme(monitor->draw_context, settings->look.colors[COLOR_SCHEME_NORMAL]);
+        drwl_setscheme(monitor->draw_context, settings_scheme(COLOR_SCHEME_BAR));
         cur_x = drwl_text(monitor->draw_context, cur_x, 0, symbol_w, monitor->bar_metrics.height_px,
                           monitor->horizontal_padding / 2, target->layout_symbol, 0);
     }
@@ -729,7 +738,7 @@ static void bar_draw_contents(Monitor* monitor, bool draw_titles)
                     }
                 }
             } else {
-                drwl_setscheme(monitor->draw_context, settings->look.colors[COLOR_SCHEME_NORMAL]);
+                drwl_setscheme(monitor->draw_context, settings_scheme(COLOR_SCHEME_BAR));
                 drwl_rect(monitor->draw_context, cur_x, 0, free_w, monitor->bar_metrics.height_px,
                           1, 1);
             }
@@ -856,8 +865,8 @@ void bar_update(Monitor* monitor)
                         MIN(tray_icon_size, monitor->bar_metrics.height_px),
                         (int)((float)settings->systray.spacing * monitor->wlr_output->scale),
                         (int)((float)settings->systray.padding * monitor->wlr_output->scale),
-                        settings->look.colors[COLOR_SCHEME_NORMAL], settings->look.fonts,
-                        font_attrs, &bar_tray_notify, &tray_watcher);
+                        settings_scheme(COLOR_SCHEME_BAR), settings->look.fonts, font_attrs,
+                        &bar_tray_notify, &tray_watcher);
 
         if (!monitor->tray)
             util_die("Couldn't create tray for monitor");

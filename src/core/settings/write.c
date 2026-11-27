@@ -221,6 +221,8 @@ static void settings_write_look(const Settings* values)
     for (size_t i = 0; i < COLOR_SCHEME_COUNT; i++) {
         if (!settings_scheme_names[i])
             continue;
+        if (i == COLOR_SCHEME_BAR)
+            settings_put_note("bar", "#00000000 follows norm, sel or urg");
         settings_start_group(settings_scheme_names[i]);
         fprintf(settings_file, " #%08x #%08x #%08x\n", values->look.colors[i][ColFg],
                 values->look.colors[i][ColBg], values->look.colors[i][ColBorder]);

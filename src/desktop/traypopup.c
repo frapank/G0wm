@@ -178,16 +178,15 @@ static void traypopup_draw(void)
     /* the whole buffer in the border colour, rows laid over it inset */
     uint32_t border_scheme[3];
     border_scheme[ColFg] = border_scheme[ColBg] = border_scheme[ColBorder] =
-        settings->look.colors[COLOR_SCHEME_NORMAL][ColBorder];
+        settings_scheme(COLOR_SCHEME_TRAY_MENU)[ColBorder];
     drwl_setscheme(monitor->draw_context, border_scheme);
     drwl_rect(monitor->draw_context, 0, 0, (unsigned int)buffer_width, (unsigned int)buffer_height,
               1, 1);
 
     for (int i = 0; i < traypopup_state.item_count; i++) {
-        drwl_setscheme(
-            monitor->draw_context,
-            settings->look.colors[i == traypopup_state.hovered_index ? COLOR_SCHEME_SELECTED
-                                                                     : COLOR_SCHEME_NORMAL]);
+        drwl_setscheme(monitor->draw_context, settings_scheme(i == traypopup_state.hovered_index
+                                                                  ? COLOR_SCHEME_TRAY_MENU_SELECTED
+                                                                  : COLOR_SCHEME_TRAY_MENU));
         drwl_text(monitor->draw_context, border_inset, border_inset + i * rowh,
                   (unsigned int)(buffer_width - 2 * border_inset),
                   /* the last row takes the rounding slack */

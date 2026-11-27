@@ -140,7 +140,7 @@ void corner_cut(uint32_t* pixels, int width, int height, int radius)
  * faded like the straight borders in opacity_set_border_color(). */
 static uint32_t corner_color(int scheme)
 {
-    uint32_t border = settings->look.colors[scheme][ColBorder];
+    uint32_t border = settings_scheme(scheme)[ColBorder];
     uint32_t alpha =
         (uint32_t)((float)(border & 0xff) * opacity_part_current(settings->opacity.border));
 

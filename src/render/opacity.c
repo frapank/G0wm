@@ -447,9 +447,9 @@ static int opacity_decorations_translucent(void)
         opacity_part_current(settings->opacity.title) < 1.0f ||
         opacity_part_current(settings->opacity.border) < 1.0f)
         return 1;
-    for (size_t i = 0; i < LENGTH(settings->look.colors); i++)
+    for (int i = 0; i < COLOR_SCHEME_COUNT; i++)
         for (size_t j = 1; j < LENGTH(settings->look.colors[i]); j++) /* 0 is the foreground */
-            if ((settings->look.colors[i][j] & 0xff) < 0xff)
+            if ((settings_scheme(i)[j] & 0xff) < 0xff)
                 return 1;
     return 0;
 }
@@ -586,7 +586,7 @@ void opacity_set_scene_buffer(struct wlr_scene_buffer* buffer, int, int, void* d
  * the other three channels with it. */
 void opacity_set_border_color(WindowClient* client, int scheme)
 {
-    float color[4] = COLOR(settings->look.colors[scheme][ColBorder]);
+    float color[4] = COLOR(settings_scheme(scheme)[ColBorder]);
     float alpha = color[3] * opacity_part_current(settings->opacity.border);
 
     client->border_scheme = scheme;

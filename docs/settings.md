@@ -125,6 +125,19 @@ look {
 | `runnersuggest` | Runner suggestion and placeholder | <img src="../.forgejo/assets/color-aaaaaa.svg" width="12" height="12"> `#aaaaaaff` · <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` |
 | `runnersel` | Selected runner entry | <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.forgejo/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` |
 | `runnericon` | Stand-in for a missing runner icon | <img src="../.forgejo/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.forgejo/assets/color-2e2e2e.svg" width="12" height="12"> `#2e2e2eff` · <img src="../.forgejo/assets/color-4a4a4a.svg" width="12" height="12"> `#4a4a4aff` |
+| `bar` | Bar text and background | follows `norm` |
+| `tagempty` | Empty tags. Unset, the dot is a faded `norm` text color | follows `norm` |
+| `tagocc` | Occupied tags | follows `norm` |
+| `tagsel` | Selected tag | follows `sel` |
+| `tagurg` | Urgent tags. The dot takes its border color. Without dots the tag is drawn inverted unless `tagurg` sets a text or background | follows `urg` |
+| `border` | Border of unfocused windows, only the border color is used | follows `norm` |
+| `bordersel` | Border of the focused window | follows `sel` |
+| `borderurg` | Border of urgent windows | follows `urg` |
+| `traymenu` | Tray menu and its border | follows `norm` |
+| `traymenusel` | Hovered tray menu entry | follows `sel` |
+
+The schemes from `bar` on default to `#00000000`, and each color left at
+`#00000000` follows the same color of the scheme shown.
 
 For notifications, the border color is the little urgency line.
 

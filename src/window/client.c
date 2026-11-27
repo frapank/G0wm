@@ -406,7 +406,7 @@ void client_focus(WindowClient* client, int lift)
         /* Don't change border color if there is an exclusive focus or we are
          * handling a drag operation */
         if (!exclusive_focus && !seat->drag)
-            opacity_set_border_color(client, COLOR_SCHEME_SELECTED);
+            opacity_set_border_color(client, COLOR_SCHEME_BORDER_SELECTED);
 
         /* layout_tabbed() otherwise only reruns on layout_arrange() */
         if (client->monitor &&
@@ -433,7 +433,7 @@ void client_focus(WindowClient* client, int lift)
              * causes issues with winecfg and probably other clients */
         } else if (old_c && !client_is_unmanaged(old_c) &&
                    (!client || !client_wants_focus(client))) {
-            opacity_set_border_color(old_c, COLOR_SCHEME_NORMAL);
+            opacity_set_border_color(old_c, COLOR_SCHEME_BORDER);
             client_activate_surface(previous_surface, 0);
             old_c->opacity = old_c->unfocused_opacity;
         }
@@ -536,7 +536,8 @@ void client_handle_map(struct wl_listener* listener, void*)
         wlr_scene_node_set_enabled(&client->corner_buffers[i]->node, 0);
     }
     /* the colour comes from here, once all four exist */
-    opacity_set_border_color(client, client->is_urgent ? COLOR_SCHEME_URGENT : COLOR_SCHEME_NORMAL);
+    opacity_set_border_color(client,
+                             client->is_urgent ? COLOR_SCHEME_BORDER_URGENT : COLOR_SCHEME_BORDER);
 
     client->title_scene_buffer = wlr_scene_buffer_create(client->scene, nullptr);
     client->title_scene_buffer->node.data = client;
@@ -823,7 +824,7 @@ static void client_set_urgent(WindowClient* client)
     bar_draw_all();
 
     if (client_surface(client)->mapped)
-        opacity_set_border_color(client, COLOR_SCHEME_URGENT);
+        opacity_set_border_color(client, COLOR_SCHEME_BORDER_URGENT);
 }
 
 void client_toggle_floating(const ActionArg*)

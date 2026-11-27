@@ -36,6 +36,17 @@ enum ColorScheme {
     COLOR_SCHEME_RUNNER_SUGGESTION,
     COLOR_SCHEME_RUNNER_SELECTED,
     COLOR_SCHEME_RUNNER_ICON,
+    /* split from norm, sel and urg, a #00000000 color follows them */
+    COLOR_SCHEME_BAR,
+    COLOR_SCHEME_TAG_EMPTY,
+    COLOR_SCHEME_TAG_OCCUPIED,
+    COLOR_SCHEME_TAG_SELECTED,
+    COLOR_SCHEME_TAG_URGENT,
+    COLOR_SCHEME_BORDER,
+    COLOR_SCHEME_BORDER_SELECTED,
+    COLOR_SCHEME_BORDER_URGENT,
+    COLOR_SCHEME_TRAY_MENU,
+    COLOR_SCHEME_TRAY_MENU_SELECTED,
     COLOR_SCHEME_COUNT
 }; /* color schemes */
 enum CornerStyle { CORNER_STYLE_NORMAL, CORNER_STYLE_SQUIRCLE }; /* corner curve */
@@ -328,6 +339,7 @@ typedef struct {
 
 extern Settings* settings;
 
+uint32_t* settings_scheme(int scheme);
 bool settings_load(void);
 void settings_finish(void);
 [[nodiscard]] int settings_write(void);

@@ -210,8 +210,31 @@ const char* const settings_scheme_names[] = {
     [COLOR_SCHEME_RUNNER_SUGGESTION] = "runnersuggest",
     [COLOR_SCHEME_RUNNER_SELECTED] = "runnersel",
     [COLOR_SCHEME_RUNNER_ICON] = "runnericon",
+    [COLOR_SCHEME_BAR] = "bar",
+    [COLOR_SCHEME_TAG_EMPTY] = "tagempty",
+    [COLOR_SCHEME_TAG_OCCUPIED] = "tagocc",
+    [COLOR_SCHEME_TAG_SELECTED] = "tagsel",
+    [COLOR_SCHEME_TAG_URGENT] = "tagurg",
+    [COLOR_SCHEME_BORDER] = "border",
+    [COLOR_SCHEME_BORDER_SELECTED] = "bordersel",
+    [COLOR_SCHEME_BORDER_URGENT] = "borderurg",
+    [COLOR_SCHEME_TRAY_MENU] = "traymenu",
+    [COLOR_SCHEME_TRAY_MENU_SELECTED] = "traymenusel",
 };
 static_assert(LENGTH(settings_scheme_names) == COLOR_SCHEME_COUNT);
+/* the scheme each split one follows */
+static const int settings_scheme_bases[COLOR_SCHEME_COUNT] = {
+    [COLOR_SCHEME_BAR] = COLOR_SCHEME_NORMAL,
+    [COLOR_SCHEME_TAG_EMPTY] = COLOR_SCHEME_NORMAL,
+    [COLOR_SCHEME_TAG_OCCUPIED] = COLOR_SCHEME_NORMAL,
+    [COLOR_SCHEME_TAG_SELECTED] = COLOR_SCHEME_SELECTED,
+    [COLOR_SCHEME_TAG_URGENT] = COLOR_SCHEME_URGENT,
+    [COLOR_SCHEME_BORDER] = COLOR_SCHEME_NORMAL,
+    [COLOR_SCHEME_BORDER_SELECTED] = COLOR_SCHEME_SELECTED,
+    [COLOR_SCHEME_BORDER_URGENT] = COLOR_SCHEME_URGENT,
+    [COLOR_SCHEME_TRAY_MENU] = COLOR_SCHEME_NORMAL,
+    [COLOR_SCHEME_TRAY_MENU_SELECTED] = COLOR_SCHEME_SELECTED,
+};
 /* config.h's settings, read back: what the file is checked against and what
  * fills in for what it leaves out */
 const struct scfg_block* settings_builtin;
@@ -305,6 +328,22 @@ void settings_load_builtin(void)
 }
 
 /* function implementations */
+/* the colors of a scheme, a #00000000 one of a split scheme filled in from
+ * its base. Each has its own slot, so drwl can keep the pointer. */
+uint32_t* settings_scheme(int scheme)
+{
+    static uint32_t schemes[COLOR_SCHEME_COUNT][3];
+
+    if (scheme < COLOR_SCHEME_BAR)
+        return settings->look.colors[scheme];
+    for (size_t i = 0; i < LENGTH(schemes[scheme]); i++) {
+        const uint32_t color = settings->look.colors[scheme][i];
+        schemes[scheme][i] =
+            color ? color : settings->look.colors[settings_scheme_bases[scheme]][i];
+    }
+    return schemes[scheme];
+}
+
 uint32_t settings_pack_rgba(const float color[static 4])
 {
     return ((uint32_t)(color[0] * 255 + 0.5f) << 24) | ((uint32_t)(color[1] * 255 + 0.5f) << 16) |
