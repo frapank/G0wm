@@ -36,6 +36,18 @@ enum ColorScheme {
     COLOR_SCHEME_RUNNER_SUGGESTION,
     COLOR_SCHEME_RUNNER_SELECTED,
     COLOR_SCHEME_RUNNER_ICON,
+    /* split from norm, sel and urg, a #00000000 color follows them */
+    COLOR_SCHEME_BAR,
+    COLOR_SCHEME_TAG_EMPTY,
+    COLOR_SCHEME_TAG_OCCUPIED,
+    COLOR_SCHEME_TAG_SELECTED,
+    COLOR_SCHEME_TAG_URGENT,
+    COLOR_SCHEME_BORDER,
+    COLOR_SCHEME_BORDER_SELECTED,
+    COLOR_SCHEME_BORDER_URGENT,
+    COLOR_SCHEME_TRAY_MENU,
+    COLOR_SCHEME_TRAY_MENU_SELECTED,
+    COLOR_SCHEME_TITLE_URGENT,
     COLOR_SCHEME_COUNT
 }; /* color schemes */
 enum CornerStyle { CORNER_STYLE_NORMAL, CORNER_STYLE_SQUIRCLE }; /* corner curve */
@@ -144,9 +156,12 @@ typedef struct {
     unsigned int corner_radius;
     int gaps;
     unsigned int gap_size;
+    int gap_inner;
+    int gap_outer;
     int smart_gaps;
     int title_bar;
     unsigned int title_padding;
+    float title_height;
     int title_center;
     int title_close;
     uint32_t title_close_color;
@@ -187,7 +202,12 @@ typedef struct {
     unsigned int urgent_pulse;
     int layout_symbol;
     unsigned int box_radius;
+    int radius;
     unsigned int padding;
+    int margin_x;
+    int margin_y;
+    int content_padding;
+    unsigned int section_gap;
     float height;
     int single_monitor;
     int status;
@@ -245,6 +265,9 @@ typedef struct {
     float focus;
     float unfocus;
     float decorations;
+    float bar;
+    float title;
+    float border;
 #ifdef INTEGRATED_BACKGROUND
     int type;
     unsigned int blur_radius;
@@ -323,6 +346,7 @@ typedef struct {
 
 extern Settings* settings;
 
+uint32_t* settings_scheme(int scheme);
 bool settings_load(void);
 void settings_finish(void);
 [[nodiscard]] int settings_write(void);

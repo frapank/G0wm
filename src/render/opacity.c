@@ -84,10 +84,10 @@ void opacity_blur_bar(Monitor* monitor)
         return;
 
     RenderBuffer* buffer = monitor->blur_buffer_pool[0];
-    int x = (int)settings->bar.padding + bar_rounding;
-    int y = settings->bar.top ? (int)settings->bar.padding
-                              : monitor->geometry.height - monitor->bar_metrics.logical_height -
-                                    (int)settings->bar.padding;
+    int x = bar_margin_x() + bar_rounding;
+    int y = settings->bar.top
+                ? bar_margin_y()
+                : monitor->geometry.height - monitor->bar_metrics.logical_height - bar_margin_y();
     int width =
         MIN(monitor->bar_metrics.logical_width - 2 * bar_rounding, monitor->wallpaper_width_px - x);
     int height = MIN(monitor->bar_metrics.logical_height, monitor->wallpaper_height_px - y);
@@ -431,16 +431,25 @@ float opacity_decorations_current(void)
     return settings->opacity.enabled ? settings->opacity.decorations : 1.0f;
 }
 
+/* the bar, the title bars or the borders, below 0 following opacity.decorations */
+float opacity_part_current(float opacity)
+{
+    return opacity >= 0 && settings->opacity.enabled ? opacity : opacity_decorations_current();
+}
+
 /* Whether light gets through what g0wm draws itself. opacity.decorations fades
  * the lot, and a colour in colors[] can carry an alpha of its own, which is how
  * a bar stays see-through with opacity.decorations left at 1. */
 static int opacity_decorations_translucent(void)
 {
-    if (opacity_decorations_current() < 1.0f)
+    if (opacity_decorations_current() < 1.0f ||
+        opacity_part_current(settings->opacity.bar) < 1.0f ||
+        opacity_part_current(settings->opacity.title) < 1.0f ||
+        opacity_part_current(settings->opacity.border) < 1.0f)
         return 1;
-    for (size_t i = 0; i < LENGTH(settings->look.colors); i++)
+    for (int i = 0; i < COLOR_SCHEME_COUNT; i++)
         for (size_t j = 1; j < LENGTH(settings->look.colors[i]); j++) /* 0 is the foreground */
-            if ((settings->look.colors[i][j] & 0xff) < 0xff)
+            if ((settings_scheme(i)[j] & 0xff) < 0xff)
                 return 1;
     return 0;
 }
@@ -577,8 +586,8 @@ void opacity_set_scene_buffer(struct wlr_scene_buffer* buffer, int, int, void* d
  * the other three channels with it. */
 void opacity_set_border_color(WindowClient* client, int scheme)
 {
-    float color[4] = COLOR(settings->look.colors[scheme][ColBorder]);
-    float alpha = color[3] * opacity_decorations_current();
+    float color[4] = COLOR(settings_scheme(scheme)[ColBorder]);
+    float alpha = color[3] * opacity_part_current(settings->opacity.border);
 
     client->border_scheme = scheme;
     color[0] *= alpha;

@@ -93,10 +93,11 @@ int corner_client_radius(WindowClient* client)
 /* Radius the bar is cut to, in layout coordinates. */
 int corner_bar_radius(Monitor* monitor)
 {
-    if (!settings->windows.corner_radius)
-        return 0;
+    const int radius =
+        settings->bar.radius < 0 ? (int)settings->windows.corner_radius : settings->bar.radius;
+
     return MAX(
-        0, MIN((int)settings->windows.corner_radius,
+        0, MIN(radius,
                MIN(monitor->bar_metrics.logical_width, monitor->bar_metrics.logical_height) / 2));
 }
 
@@ -140,8 +141,9 @@ void corner_cut(uint32_t* pixels, int width, int height, int radius)
  * faded like the straight borders in opacity_set_border_color(). */
 static uint32_t corner_color(int scheme)
 {
-    uint32_t border = settings->look.colors[scheme][ColBorder];
-    uint32_t alpha = (uint32_t)((float)(border & 0xff) * opacity_decorations_current());
+    uint32_t border = settings_scheme(scheme)[ColBorder];
+    uint32_t alpha =
+        (uint32_t)((float)(border & 0xff) * opacity_part_current(settings->opacity.border));
 
     return (alpha << 24) | ((((border >> 24) & 0xff) * alpha / 255) << 16) |
            ((((border >> 16) & 0xff) * alpha / 255) << 8) | (((border >> 8) & 0xff) * alpha / 255);

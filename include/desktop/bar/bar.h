@@ -33,6 +33,10 @@ Monitor* bar_monitor(void);
 void bar_draw_all(void);
 void bar_draw_selected(void);
 int bar_tag_width(Monitor* monitor, Monitor* target, uint32_t tag);
+int bar_margin_x(void);
+int bar_margin_y(void);
+int bar_section_gap(const Monitor* monitor);
+int bar_status_x(const Monitor* monitor, int status_width, int tray_width);
 void bar_toggle(const ActionArg*);
 void bar_update(Monitor* monitor);
 

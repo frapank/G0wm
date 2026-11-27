@@ -161,7 +161,7 @@ static void xwayland_handle_set_hints(struct wl_listener* listener, void*)
     bar_draw_all();
 
     if (client->is_urgent && surface && surface->mapped)
-        opacity_set_border_color(client, COLOR_SCHEME_URGENT);
+        opacity_set_border_color(client, COLOR_SCHEME_BORDER_URGENT);
 }
 
 void xwayland_handle_ready(struct wl_listener*, void*)

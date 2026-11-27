@@ -125,6 +125,20 @@ look {
 | `runnersuggest` | Runner suggestion and placeholder | <img src="../.forgejo/assets/color-aaaaaa.svg" width="12" height="12"> `#aaaaaaff` · <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` |
 | `runnersel` | Selected runner entry | <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` · <img src="../.forgejo/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` |
 | `runnericon` | Stand-in for a missing runner icon | <img src="../.forgejo/assets/color-ffffff.svg" width="12" height="12"> `#ffffffff` · <img src="../.forgejo/assets/color-2e2e2e.svg" width="12" height="12"> `#2e2e2eff` · <img src="../.forgejo/assets/color-4a4a4a.svg" width="12" height="12"> `#4a4a4aff` |
+| `bar` | Bar text and background | follows `norm` |
+| `tagempty` | Empty tags. Unset, the dot is a faded `norm` text color | follows `norm` |
+| `tagocc` | Occupied tags | follows `norm` |
+| `tagsel` | Selected tag | follows `sel` |
+| `tagurg` | Urgent tags. The dot takes its border color. Without dots the tag is drawn inverted unless `tagurg` sets a text or background | follows `urg` |
+| `border` | Border of unfocused windows, only the border color is used | follows `norm` |
+| `bordersel` | Border of the focused window | follows `sel` |
+| `borderurg` | Border of urgent windows | follows `urg` |
+| `traymenu` | Tray menu and its border | follows `norm` |
+| `traymenusel` | Hovered tray menu entry | follows `sel` |
+| `titleurg` | Title bar of an urgent window | follows `urg` |
+
+The schemes from `bar` on default to `#00000000`, and each color left at
+`#00000000` follows the same color of the scheme shown.
 
 For notifications, the border color is the little urgency line.
 
@@ -141,9 +155,12 @@ Borders, gaps and title bars.
 | `cornerpx` | `0` | Corner radius, in pixels. `0` for square corners. |
 | `gaps` | `1` | Whether the gaps are on at startup. Toggled with `togglegaps`. |
 | `gappx` | `3` | Gap size, in pixels. |
+| `gappx_inner` | `-1` | Gap between windows, in pixels. Below `0` it follows `gappx`. |
+| `gappx_outer` | `-1` | Gap along the screen edges, in pixels. Below `0` it follows `gappx`. |
 | `smartgaps` | `false` | No gaps when there is only one window. |
 | `titlebar` | `true` | Show a title bar on the windows. Toggled with `toggletitlebar`. |
 | `titlepadding` | `6` | Extra height of the title bar, in pixels. |
+| `titleheight` | `0` | Title bar height, as a multiple of the font height. `0` uses `titlepadding`. |
 | `titlecenter` | `true` | Center the title text. |
 | `titleclose` | `true` | Show a close button on the title bar while the pointer is over it. |
 | `titleclosecolor` | <img src="../.forgejo/assets/color-ff5f57.svg" width="12" height="12"> `#ff5f57ff` | Color of the close button. |
@@ -210,7 +227,12 @@ rule {
 | `barurgentpulse` | `1200` | Length of one pulse of an urgent tag, in milliseconds. `0` turns it off. |
 | `barltsymbol` | `false` | Show the symbol of the current layout. |
 | `barboxradius` | `2` | Corner radius of the small squares marking the occupied tags, when `bartagdots` is off. |
+| `barradius` | `-1` | Corner radius of the bar, in pixels. Below `0` it follows `cornerpx`. |
 | `barpadding` | `0` | Space between the bar and the screen edges, in pixels. |
+| `barmarginx` | `-1` | Space between the bar and the left and right screen edges, in pixels. Below `0` it follows `barpadding`. |
+| `barmarginy` | `-1` | Space between the bar and the top or bottom screen edge, in pixels. Below `0` it follows `barpadding`. |
+| `barcontentpad` | `-1` | Space around the text in the bar, in pixels. Below `0` it follows the font height. |
+| `barsectiongap` | `0` | Space between the tags, the layout symbol, the title, the status and the tray, in pixels. |
 | `barheight` | `1.1` | Bar height, as a multiple of the font height. `0` is automatic. |
 | `barsinglemon` | `false` | Only one bar, on the main monitor: the first one matched by the [monitor](#monitor) rules. |
 | `barstatus` | `main` | Bars showing the status text: `main` (main monitor), `focus` (focused monitor) or `all`. |
@@ -313,6 +335,9 @@ something else, like math or a web search.
 | `opacity_focus` | `1.0` | Opacity of the focused window, from `0` to `1`. |
 | `opacity_unfocus` | `1.0` | Opacity of the other windows. |
 | `opacity_deco` | `1.0` | Opacity of the bar, the title bars and the borders. |
+| `opacity_bar` | `-1` | Opacity of the bar. Below `0` it follows `opacity_deco`. |
+| `opacity_title` | `-1` | Opacity of the title bars. Below `0` it follows `opacity_deco`. |
+| `opacity_border` | `-1` | Opacity of the borders. Below `0` it follows `opacity_deco`. |
 | `opacity_type` <sup>integrated background</sup> | `normal` | `normal`, or `blur` to blur what is behind a transparent window. |
 | `blur_radius` <sup>integrated background</sup> | `15` | Blur radius, in pixels. |
 | `blur_passes` <sup>integrated background</sup> | `1` | Blur passes. More passes give a smoother blur and cost more. |

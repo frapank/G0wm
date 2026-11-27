@@ -409,12 +409,18 @@ static void settings_apply_windows(LoadedSettings* loaded, const struct scfg_blo
     loaded->values.windows.gaps = settings_get_int(block, "gaps", loaded->values.windows.gaps);
     loaded->values.windows.gap_size =
         settings_get_uint(block, "gappx", loaded->values.windows.gap_size);
+    loaded->values.windows.gap_inner =
+        settings_get_int(block, "gappx_inner", loaded->values.windows.gap_inner);
+    loaded->values.windows.gap_outer =
+        settings_get_int(block, "gappx_outer", loaded->values.windows.gap_outer);
     loaded->values.windows.smart_gaps =
         settings_get_bool(block, "smartgaps", loaded->values.windows.smart_gaps);
     loaded->values.windows.title_bar =
         settings_get_bool(block, "titlebar", loaded->values.windows.title_bar);
     loaded->values.windows.title_padding =
         settings_get_uint(block, "titlepadding", loaded->values.windows.title_padding);
+    loaded->values.windows.title_height =
+        (float)settings_get_number(block, "titleheight", loaded->values.windows.title_height);
     loaded->values.windows.title_center =
         settings_get_bool(block, "titlecenter", loaded->values.windows.title_center);
     loaded->values.windows.title_close =
@@ -478,7 +484,16 @@ static void settings_apply_bar(LoadedSettings* loaded, const struct scfg_block* 
         settings_get_bool(block, "barltsymbol", loaded->values.bar.layout_symbol);
     loaded->values.bar.box_radius =
         settings_get_uint(block, "barboxradius", loaded->values.bar.box_radius);
+    loaded->values.bar.radius = settings_get_int(block, "barradius", loaded->values.bar.radius);
     loaded->values.bar.padding = settings_get_uint(block, "barpadding", loaded->values.bar.padding);
+    loaded->values.bar.margin_x =
+        settings_get_int(block, "barmarginx", loaded->values.bar.margin_x);
+    loaded->values.bar.margin_y =
+        settings_get_int(block, "barmarginy", loaded->values.bar.margin_y);
+    loaded->values.bar.content_padding =
+        settings_get_int(block, "barcontentpad", loaded->values.bar.content_padding);
+    loaded->values.bar.section_gap =
+        settings_get_uint(block, "barsectiongap", loaded->values.bar.section_gap);
     loaded->values.bar.height =
         (float)settings_get_number(block, "barheight", loaded->values.bar.height);
     loaded->values.bar.single_monitor =
@@ -578,6 +593,12 @@ static void settings_apply_opacity(LoadedSettings* loaded, const struct scfg_blo
         (float)settings_get_bounded(block, "opacity_unfocus", 0, 1, loaded->values.opacity.unfocus);
     loaded->values.opacity.decorations = (float)settings_get_bounded(
         block, "opacity_deco", 0, 1, loaded->values.opacity.decorations);
+    loaded->values.opacity.bar =
+        (float)settings_get_bounded(block, "opacity_bar", -1, 1, loaded->values.opacity.bar);
+    loaded->values.opacity.title =
+        (float)settings_get_bounded(block, "opacity_title", -1, 1, loaded->values.opacity.title);
+    loaded->values.opacity.border =
+        (float)settings_get_bounded(block, "opacity_border", -1, 1, loaded->values.opacity.border);
 #ifdef INTEGRATED_BACKGROUND
     loaded->values.opacity.type = settings_get_enum(block, "opacity_type", settings_opacity_kinds,
                                                     loaded->values.opacity.type, "kind of opacity");

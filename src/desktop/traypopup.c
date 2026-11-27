@@ -97,7 +97,7 @@ void traypopup_present(const char* const* labels, int label_count, TrayMenu* men
         snprintf(traypopup_state.labels[i], sizeof(traypopup_state.labels[i]), "%s", labels[i]);
         const int label_width =
             (int)drwl_font_getwidth(monitor->draw_context, traypopup_state.labels[i]) +
-            monitor->horizontal_padding;
+            monitor->draw_context->font->height;
         if (label_width > max_width)
             max_width = label_width;
     }
@@ -178,21 +178,20 @@ static void traypopup_draw(void)
     /* the whole buffer in the border colour, rows laid over it inset */
     uint32_t border_scheme[3];
     border_scheme[ColFg] = border_scheme[ColBg] = border_scheme[ColBorder] =
-        settings->look.colors[COLOR_SCHEME_NORMAL][ColBorder];
+        settings_scheme(COLOR_SCHEME_TRAY_MENU)[ColBorder];
     drwl_setscheme(monitor->draw_context, border_scheme);
     drwl_rect(monitor->draw_context, 0, 0, (unsigned int)buffer_width, (unsigned int)buffer_height,
               1, 1);
 
     for (int i = 0; i < traypopup_state.item_count; i++) {
-        drwl_setscheme(
-            monitor->draw_context,
-            settings->look.colors[i == traypopup_state.hovered_index ? COLOR_SCHEME_SELECTED
-                                                                     : COLOR_SCHEME_NORMAL]);
+        drwl_setscheme(monitor->draw_context, settings_scheme(i == traypopup_state.hovered_index
+                                                                  ? COLOR_SCHEME_TRAY_MENU_SELECTED
+                                                                  : COLOR_SCHEME_TRAY_MENU));
         drwl_text(monitor->draw_context, border_inset, border_inset + i * rowh,
                   (unsigned int)(buffer_width - 2 * border_inset),
                   /* the last row takes the rounding slack */
                   (unsigned int)(i == traypopup_state.item_count - 1 ? rowsh - i * rowh : rowh),
-                  monitor->horizontal_padding / 2, traypopup_state.labels[i], 0);
+                  monitor->draw_context->font->height / 2, traypopup_state.labels[i], 0);
     }
 
     corner_cut(buffer->pixels, buffer_width, buffer_height, rounding);

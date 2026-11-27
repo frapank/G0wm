@@ -32,47 +32,55 @@ static int layout_tag_beside(uint32_t set, int step);
 static int layout_wait_done(void* data);
 
 /* function implementations */
+/* below 0 follows gappx */
+static int layout_gap(int size)
+{
+    return size < 0 ? (int)settings->windows.gap_size : size;
+}
+
 static struct wlr_box layout_geometry(Monitor* monitor, int count, int index)
 {
-    const int gap = settings->windows.gap_size *
-                    (settings->windows.smart_gaps == count ? 0 : monitor->gaps_enabled);
+    const int enabled = settings->windows.smart_gaps == count ? 0 : monitor->gaps_enabled;
+    const int inner = layout_gap(settings->windows.gap_inner) * enabled;
+    const int outer = layout_gap(settings->windows.gap_outer) * enabled;
     struct wlr_box area = monitor->usable_area;
     if (monitor->layouts[monitor->selected_layout_index]->arrange == layout_tabbed) {
-        area.x += gap;
-        area.y += gap;
-        area.width -= 2 * gap;
-        area.height -= 2 * gap;
+        area.x += outer;
+        area.y += outer;
+        area.width -= 2 * outer;
+        area.height -= 2 * outer;
         return area;
     }
 
     int master_width = area.width;
     if (count > monitor->master_count)
         master_width =
-            monitor->master_count ? (int)roundf((area.width + gap) * monitor->master_factor) : 0;
+            monitor->master_count ? (int)roundf((area.width + inner) * monitor->master_factor) : 0;
     int remaining;
     int offset;
     if (index < monitor->master_count) {
         remaining = MIN(count, monitor->master_count);
         offset = index;
-        area.x += gap;
-        area.width = master_width - 2 * gap;
+        area.x += outer;
+        area.width = master_width - outer - (count > monitor->master_count ? inner : outer);
     } else {
         remaining = count - monitor->master_count;
         offset = index - monitor->master_count;
         area.x += master_width;
-        area.width -= master_width + gap;
+        area.width -= master_width + outer;
     }
-    const int available = monitor->usable_area.height - gap * (remaining + 1);
+    const int available = monitor->usable_area.height - 2 * outer - inner * (remaining - 1);
     const int minimum = 1 + 2 * (int)corner_border_width();
     int y;
     if (available < remaining * minimum) {
-        y = gap + offset * (minimum + gap);
+        y = outer + offset * (minimum + inner);
         remaining -= offset;
-        area.height = MAX(1, (monitor->usable_area.height - y - gap * remaining) / remaining);
+        area.height =
+            MAX(1, (monitor->usable_area.height - y - outer - inner * (remaining - 1)) / remaining);
     } else {
         const int height = available / remaining;
         const int taller = available % remaining;
-        y = gap + offset * (height + gap) + MAX(0, offset - (remaining - taller));
+        y = outer + offset * (height + inner) + MAX(0, offset - (remaining - taller));
         area.height = height + (offset >= remaining - taller);
     }
     area.y += y;

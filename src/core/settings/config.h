@@ -272,6 +272,7 @@ static const Settings default_settings = {
             [COLOR_SCHEME_RUNNER_SELECTED] = { 0x000000ff, 0xffffffff, 0x000000ff },
             /* the stand in for a missing icon */
             [COLOR_SCHEME_RUNNER_ICON] = { 0xffffffff, 0x2e2e2eff, 0x4a4a4aff },
+            /* the rest are 0, following norm, sel and urg */
         },
         .root_color = COLOR(0x000000ff),
         .fullscreen_color = { 0.0f, 0.0f, 0.0f, 1.0f },
@@ -287,9 +288,12 @@ static const Settings default_settings = {
         .corner_radius = 0,
         .gaps = 1,
         .gap_size = 3,
+        .gap_inner = -1, // below 0 follows gap_size
+        .gap_outer = -1,
         .smart_gaps = 0,
         .title_bar = 1,
         .title_padding = 6,
+        .title_height = 0.0f,
         .title_center = 1,
         .title_close = 1, // shown with the pointer over it
         .title_close_color = 0xff5f57ff,
@@ -327,7 +331,12 @@ static const Settings default_settings = {
         .urgent_pulse = 1200,
         .layout_symbol = 0,
         .box_radius = 2,
+        .radius = -1,
         .padding = 0,
+        .margin_x = -1, // below 0 follows padding
+        .margin_y = -1,
+        .content_padding = -1, // below 0 follows the font height
+        .section_gap = 0,
         .height = 1.1f, // times the font height, 0 for automatic
         .single_monitor = 0,
         .status = BAR_STATUS_MAIN,
@@ -382,6 +391,9 @@ static const Settings default_settings = {
         .focus = 1.00f,
         .unfocus = 1.00f,
         .decorations = 1.00f, // bar, title bars and borders
+        .bar = -1.0f, // below 0 follows decorations
+        .title = -1.0f,
+        .border = -1.0f,
 #ifdef INTEGRATED_BACKGROUND
         .type = OPACITY_MODE_NORMAL, // or OPACITY_MODE_BLUR
         .blur_radius = 15,

@@ -221,6 +221,8 @@ static void settings_write_look(const Settings* values)
     for (size_t i = 0; i < COLOR_SCHEME_COUNT; i++) {
         if (!settings_scheme_names[i])
             continue;
+        if (i == COLOR_SCHEME_BAR)
+            settings_put_note("bar", "#00000000 follows norm, sel or urg");
         settings_start_group(settings_scheme_names[i]);
         fprintf(settings_file, " #%08x #%08x #%08x\n", values->look.colors[i][ColFg],
                 values->look.colors[i][ColBg], values->look.colors[i][ColBorder]);
@@ -247,9 +249,15 @@ static void settings_write_windows(const Settings* values)
     settings_write_int("cornerpx", values->windows.corner_radius);
     settings_write_int("gaps", values->windows.gaps);
     settings_write_int("gappx", values->windows.gap_size);
+    settings_put_note("gappx_inner",
+                      "between windows, outer at the screen edges, -1 follows gappx");
+    settings_write_int("gappx_inner", values->windows.gap_inner);
+    settings_write_int("gappx_outer", values->windows.gap_outer);
     settings_write_bool("smartgaps", values->windows.smart_gaps);
     settings_write_bool("titlebar", values->windows.title_bar);
     settings_write_int("titlepadding", values->windows.title_padding);
+    settings_put_note("titleheight", "times the font height, 0 follows titlepadding");
+    settings_write_number("titleheight", values->windows.title_height);
     settings_write_bool("titlecenter", values->windows.title_center);
     settings_put_note("titleclose", "shown with the pointer over it");
     settings_write_bool("titleclose", values->windows.title_close);
@@ -304,7 +312,16 @@ static void settings_write_bar(const Settings* values)
     settings_write_int("barurgentpulse", values->bar.urgent_pulse);
     settings_write_bool("barltsymbol", values->bar.layout_symbol);
     settings_write_int("barboxradius", values->bar.box_radius);
+    settings_put_note("barradius", "corner radius of the bar, -1 follows cornerpx");
+    settings_write_int("barradius", values->bar.radius);
     settings_write_int("barpadding", values->bar.padding);
+    settings_put_note("barmarginx", "px from the screen edges, -1 follows barpadding");
+    settings_write_int("barmarginx", values->bar.margin_x);
+    settings_write_int("barmarginy", values->bar.margin_y);
+    settings_put_note("barcontentpad", "px around the text, -1 follows the font height");
+    settings_write_int("barcontentpad", values->bar.content_padding);
+    settings_put_note("barsectiongap", "px between tags, layout, title, status and tray");
+    settings_write_int("barsectiongap", values->bar.section_gap);
     settings_put_note("barheight", "times the font height, 0 for automatic");
     settings_write_number("barheight", values->bar.height);
     settings_put_note("barsinglemon", "one bar only, on the first monitor");
@@ -386,6 +403,10 @@ static void settings_write_opacity(const Settings* values)
     settings_write_number("opacity_unfocus", values->opacity.unfocus);
     settings_put_note("opacity_deco", "bar, title bars and borders");
     settings_write_number("opacity_deco", values->opacity.decorations);
+    settings_put_note("opacity_bar", "below 0 follows opacity_deco");
+    settings_write_number("opacity_bar", values->opacity.bar);
+    settings_write_number("opacity_title", values->opacity.title);
+    settings_write_number("opacity_border", values->opacity.border);
 #ifdef INTEGRATED_BACKGROUND
     settings_put_note("opacity_type", "normal or blur");
     settings_write_string("opacity_type",
