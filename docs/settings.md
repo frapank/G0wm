@@ -135,6 +135,7 @@ look {
 | `borderurg` | Border of urgent windows | follows `urg` |
 | `traymenu` | Tray menu and its border | follows `norm` |
 | `traymenusel` | Hovered tray menu entry | follows `sel` |
+| `titleurg` | Title bar of an urgent window | follows `urg` |
 
 The schemes from `bar` on default to `#00000000`, and each color left at
 `#00000000` follows the same color of the scheme shown.

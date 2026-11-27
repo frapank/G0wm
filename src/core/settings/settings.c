@@ -220,6 +220,7 @@ const char* const settings_scheme_names[] = {
     [COLOR_SCHEME_BORDER_URGENT] = "borderurg",
     [COLOR_SCHEME_TRAY_MENU] = "traymenu",
     [COLOR_SCHEME_TRAY_MENU_SELECTED] = "traymenusel",
+    [COLOR_SCHEME_TITLE_URGENT] = "titleurg",
 };
 static_assert(LENGTH(settings_scheme_names) == COLOR_SCHEME_COUNT);
 /* the scheme each split one follows */
@@ -234,6 +235,7 @@ static const int settings_scheme_bases[COLOR_SCHEME_COUNT] = {
     [COLOR_SCHEME_BORDER_URGENT] = COLOR_SCHEME_URGENT,
     [COLOR_SCHEME_TRAY_MENU] = COLOR_SCHEME_NORMAL,
     [COLOR_SCHEME_TRAY_MENU_SELECTED] = COLOR_SCHEME_SELECTED,
+    [COLOR_SCHEME_TITLE_URGENT] = COLOR_SCHEME_URGENT,
 };
 /* config.h's settings, read back: what the file is checked against and what
  * fills in for what it leaves out */

@@ -61,11 +61,13 @@ static void bar_paint_title_bar(WindowClient* client, RenderBuffer* buffer, int 
     const int buffer_height = buffer->base.height;
 
     const int is_selected = bar_title_selected(client);
-    const int scheme_index = is_selected ? COLOR_SCHEME_TITLE_SELECTED : COLOR_SCHEME_TITLE;
+    const int scheme_index = client->is_urgent ? COLOR_SCHEME_TITLE_URGENT
+                             : is_selected     ? COLOR_SCHEME_TITLE_SELECTED
+                                               : COLOR_SCHEME_TITLE;
     const int is_tab = monitor->layouts[monitor->selected_layout_index]->arrange == layout_tabbed &&
                        !client->is_floating &&
                        client->title_width < client->geometry.width - 2 * (int)client->border_width;
-    const uint32_t foreground = settings->look.colors[scheme_index][ColFg];
+    const uint32_t foreground = settings_scheme(scheme_index)[ColFg];
     const char* title = for_sharing ? privacy_share_title(client) : client_get_title(client);
     int close_button_size;
     const int close_button_x = bar_title_close_x(client, buffer_width, &close_button_size);
@@ -84,8 +86,8 @@ static void bar_paint_title_bar(WindowClient* client, RenderBuffer* buffer, int 
     }
 
     drwl_setimage(monitor->draw_context, buffer->image);
-    drwl_setscheme(monitor->draw_context, for_sharing ? bar_opaque_scheme(scheme_index)
-                                                      : settings->look.colors[scheme_index]);
+    drwl_setscheme(monitor->draw_context,
+                   for_sharing ? bar_opaque_scheme(scheme_index) : settings_scheme(scheme_index));
     if (close_button_x > text_start) {
         drwl_text(monitor->draw_context, 0, 0, close_button_x, buffer_height, text_start, title, 0);
         if (close_button_x < buffer_width)
