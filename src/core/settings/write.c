@@ -311,6 +311,13 @@ static void settings_write_bar(const Settings* values)
     settings_write_bool("barltsymbol", values->bar.layout_symbol);
     settings_write_int("barboxradius", values->bar.box_radius);
     settings_write_int("barpadding", values->bar.padding);
+    settings_put_note("barmarginx", "px from the screen edges, -1 follows barpadding");
+    settings_write_int("barmarginx", values->bar.margin_x);
+    settings_write_int("barmarginy", values->bar.margin_y);
+    settings_put_note("barcontentpad", "px around the text, -1 follows the font height");
+    settings_write_int("barcontentpad", values->bar.content_padding);
+    settings_put_note("barsectiongap", "px between tags, layout, title, status and tray");
+    settings_write_int("barsectiongap", values->bar.section_gap);
     settings_put_note("barheight", "times the font height, 0 for automatic");
     settings_write_number("barheight", values->bar.height);
     settings_put_note("barsinglemon", "one bar only, on the first monitor");

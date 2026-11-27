@@ -97,7 +97,7 @@ void traypopup_present(const char* const* labels, int label_count, TrayMenu* men
         snprintf(traypopup_state.labels[i], sizeof(traypopup_state.labels[i]), "%s", labels[i]);
         const int label_width =
             (int)drwl_font_getwidth(monitor->draw_context, traypopup_state.labels[i]) +
-            monitor->horizontal_padding;
+            monitor->draw_context->font->height;
         if (label_width > max_width)
             max_width = label_width;
     }
@@ -191,7 +191,7 @@ static void traypopup_draw(void)
                   (unsigned int)(buffer_width - 2 * border_inset),
                   /* the last row takes the rounding slack */
                   (unsigned int)(i == traypopup_state.item_count - 1 ? rowsh - i * rowh : rowh),
-                  monitor->horizontal_padding / 2, traypopup_state.labels[i], 0);
+                  monitor->draw_context->font->height / 2, traypopup_state.labels[i], 0);
     }
 
     corner_cut(buffer->pixels, buffer_width, buffer_height, rounding);

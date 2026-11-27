@@ -483,6 +483,14 @@ static void settings_apply_bar(LoadedSettings* loaded, const struct scfg_block* 
     loaded->values.bar.box_radius =
         settings_get_uint(block, "barboxradius", loaded->values.bar.box_radius);
     loaded->values.bar.padding = settings_get_uint(block, "barpadding", loaded->values.bar.padding);
+    loaded->values.bar.margin_x =
+        settings_get_int(block, "barmarginx", loaded->values.bar.margin_x);
+    loaded->values.bar.margin_y =
+        settings_get_int(block, "barmarginy", loaded->values.bar.margin_y);
+    loaded->values.bar.content_padding =
+        settings_get_int(block, "barcontentpad", loaded->values.bar.content_padding);
+    loaded->values.bar.section_gap =
+        settings_get_uint(block, "barsectiongap", loaded->values.bar.section_gap);
     loaded->values.bar.height =
         (float)settings_get_number(block, "barheight", loaded->values.bar.height);
     loaded->values.bar.single_monitor =

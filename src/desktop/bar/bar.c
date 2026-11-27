@@ -442,6 +442,37 @@ static void bar_draw_shared_notification(Monitor* monitor,
     }
 }
 
+/* below 0 they follow bar.padding */
+int bar_margin_x(void)
+{
+    return settings->bar.margin_x < 0 ? (int)settings->bar.padding : settings->bar.margin_x;
+}
+
+int bar_margin_y(void)
+{
+    return settings->bar.margin_y < 0 ? (int)settings->bar.padding : settings->bar.margin_y;
+}
+
+int bar_section_gap(const Monitor* monitor)
+{
+    return (int)roundf((float)settings->bar.section_gap * monitor->wlr_output->scale);
+}
+
+/* shared with input_bar_click(), a section gap away from the tray */
+int bar_status_x(const Monitor* monitor, int status_width, int tray_width)
+{
+    return monitor->bar_metrics.width_px - status_width - tray_width -
+           (tray_width ? bar_section_gap(monitor) : 0);
+}
+
+static void bar_draw_gap(Monitor* monitor, int x, int width)
+{
+    if (width <= 0)
+        return;
+    drwl_setscheme(monitor->draw_context, settings_scheme(COLOR_SCHEME_BAR));
+    drwl_rect(monitor->draw_context, x, 0, width, monitor->bar_metrics.height_px, 1, 1);
+}
+
 /* shared with input_bar_click() */
 int bar_tag_width(Monitor* monitor, Monitor* target, uint32_t tag)
 {
@@ -503,13 +534,18 @@ static void bar_draw_contents(Monitor* monitor, bool draw_titles)
     corner_clear(buffer->pixels, monitor->bar_metrics.width_px, monitor->bar_metrics.height_px,
                  corner_r);
     int tray_w = tray_get_width(monitor->tray);
+    const int gap = bar_section_gap(monitor);
 
     /* draw status first so it can be overdrawn by tags later */
     int status_w = 0;
+    /* where the status, or else the tray, starts */
+    int right_x = monitor->bar_metrics.width_px - tray_w;
     if (bar_status_shown(monitor)) {
         status_w = STATUSW(monitor);
-        bar_draw_status(monitor, bar_status_text,
-                        monitor->bar_metrics.width_px - (status_w + tray_w), status_w, 1);
+        right_x = bar_status_x(monitor, status_w, tray_w);
+        bar_draw_status(monitor, bar_status_text, right_x, status_w, 1);
+        if (tray_w)
+            bar_draw_gap(monitor, right_x + status_w, gap);
     }
 
     uint32_t occupied = 0;
@@ -609,6 +645,9 @@ static void bar_draw_contents(Monitor* monitor, bool draw_titles)
     if (settings->bar.layout_symbol) {
         int symbol_w = TEXTW(monitor, target->layout_symbol);
 
+        bar_draw_gap(monitor, cur_x, gap);
+        cur_x += gap;
+
         drwl_setscheme(monitor->draw_context, settings_scheme(COLOR_SCHEME_BAR));
         cur_x = drwl_text(monitor->draw_context, cur_x, 0, symbol_w, monitor->bar_metrics.height_px,
                           monitor->horizontal_padding / 2, target->layout_symbol, 0);
@@ -617,7 +656,11 @@ static void bar_draw_contents(Monitor* monitor, bool draw_titles)
     /* Remember the free box for bar_notification_scroll(): the title and the
      * notification share it, so its geometry must be measured in exactly one
      * place. */
-    int free_w = monitor->bar_metrics.width_px - (status_w + cur_x + tray_w);
+    bar_draw_gap(monitor, cur_x, gap);
+    cur_x += gap;
+    const int right_gap = right_x < monitor->bar_metrics.width_px ? gap : 0;
+    int free_w = right_x - right_gap - cur_x;
+    bar_draw_gap(monitor, right_x - right_gap, right_gap);
     if (is_selected) {
         const int dot_w = bar_draw_notification_dot(monitor, cur_x, free_w);
         if (settings->notifications.dot == NOTIFICATION_DOT_LEFT)
@@ -758,11 +801,11 @@ static void bar_draw_contents(Monitor* monitor, bool draw_titles)
     wlr_scene_buffer_set_dest_size(monitor->bar_scene_buffer, monitor->bar_metrics.logical_width,
                                    monitor->bar_metrics.logical_height);
     wlr_scene_node_set_position(
-        &monitor->bar_scene_buffer->node, monitor->geometry.x + (int)settings->bar.padding,
-        monitor->geometry.y +
-            (settings->bar.top ? (int)settings->bar.padding
-                               : monitor->geometry.height - monitor->bar_metrics.logical_height -
-                                     (int)settings->bar.padding));
+        &monitor->bar_scene_buffer->node, monitor->geometry.x + bar_margin_x(),
+        monitor->geometry.y + (settings->bar.top
+                                   ? bar_margin_y()
+                                   : monitor->geometry.height -
+                                         monitor->bar_metrics.logical_height - bar_margin_y()));
     if (monitor->bar_urgent_tree) {
         wlr_scene_node_set_position(&monitor->bar_urgent_tree->node,
                                     monitor->bar_scene_buffer->node.x,
@@ -814,8 +857,8 @@ void bar_update(Monitor* monitor)
     int output_h;
     wlr_output_transformed_resolution(monitor->wlr_output, &output_w, &output_h);
 
-    /* the bar is narrower than the output by its padding on both sides */
-    int padding_px = (int)roundf((float)settings->bar.padding * monitor->wlr_output->scale);
+    /* the bar is narrower than the output by its margin on both sides */
+    int padding_px = (int)roundf((float)bar_margin_x() * monitor->wlr_output->scale);
     monitor->bar_metrics.width_px = MAX(1, output_w - 2 * padding_px);
     monitor->bar_metrics.logical_width =
         (int)((float)monitor->bar_metrics.width_px / monitor->wlr_output->scale);
@@ -836,7 +879,10 @@ void bar_update(Monitor* monitor)
         util_die("Could not load font");
 
     monitor->bar_metrics.scale = monitor->wlr_output->scale;
-    monitor->horizontal_padding = monitor->draw_context->font->height;
+    monitor->horizontal_padding =
+        settings->bar.content_padding < 0
+            ? monitor->draw_context->font->height
+            : (int)roundf((float)settings->bar.content_padding * monitor->wlr_output->scale);
     /* the automatic height follows the font, which is loaded at the output's
      * dpi, so bar.height scales it the same on every monitor */
     monitor->bar_metrics.height_px = monitor->draw_context->font->height + 2;

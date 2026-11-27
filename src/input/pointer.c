@@ -101,10 +101,11 @@ static unsigned int input_bar_click(Monitor* pointer_monitor, ActionArg* argumen
 
     unsigned int tag_index = 0;
     unsigned int tags_width = 0;
-    const double click_x = (cursor->x - pointer_monitor->geometry.x - settings->bar.padding) *
+    const double click_x = (cursor->x - pointer_monitor->geometry.x - bar_margin_x()) *
                            pointer_monitor->wlr_output->scale;
     const int tray_width = tray_get_width(pointer_monitor->tray);
     const int status_width = bar_status_shown(pointer_monitor) ? STATUSW(pointer_monitor) : 0;
+    const int status_x = bar_status_x(pointer_monitor, status_width, tray_width);
     do
         tags_width += bar_tag_width(pointer_monitor, target, tag_index);
     while (click_x >= tags_width && ++tag_index < settings->look.tag_count);
@@ -112,15 +113,15 @@ static unsigned int input_bar_click(Monitor* pointer_monitor, ActionArg* argumen
         argument->unsigned_integer = 1 << tag_index;
         return CLICK_AREA_TAGS;
     } else if (settings->bar.layout_symbol &&
-               click_x < tags_width + TEXTW(pointer_monitor, target->layout_symbol))
+               click_x < tags_width + bar_section_gap(pointer_monitor) +
+                             TEXTW(pointer_monitor, target->layout_symbol))
         return CLICK_AREA_LAYOUT_SYMBOL;
     else if (tray_width && click_x > pointer_monitor->bar_metrics.width_px - tray_width) {
         argument->unsigned_integer = tray_index_at(
             pointer_monitor->tray, click_x - (pointer_monitor->bar_metrics.width_px - tray_width));
         return CLICK_AREA_TRAY;
-    } else if (click_x > pointer_monitor->bar_metrics.width_px - (status_width + tray_width)) {
-        argument->integer =
-            (int)(click_x - (pointer_monitor->bar_metrics.width_px - (status_width + tray_width)));
+    } else if (click_x > status_x && click_x <= status_x + status_width) {
+        argument->integer = (int)(click_x - status_x);
         return CLICK_AREA_STATUS;
     }
     /* x + 1, so 0 still means "from the keyboard" */

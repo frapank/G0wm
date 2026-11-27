@@ -105,11 +105,10 @@ void monitor_arrange_layers(Monitor* monitor)
         return;
 
     if (monitor->bar_scene_buffer->node.enabled) {
-        /* the padding goes with the bar, so tiles keep the same gap */
-        usable_area.height -= monitor->bar_metrics.logical_height + (int)settings->bar.padding;
-        usable_area.y += settings->bar.top
-                             ? monitor->bar_metrics.logical_height + (int)settings->bar.padding
-                             : 0;
+        /* the margin goes with the bar, so tiles keep the same gap */
+        usable_area.height -= monitor->bar_metrics.logical_height + bar_margin_y();
+        usable_area.y +=
+            settings->bar.top ? monitor->bar_metrics.logical_height + bar_margin_y() : 0;
     }
 
     /* Arrange exclusive surfaces from top->bottom */

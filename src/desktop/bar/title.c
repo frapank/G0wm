@@ -49,7 +49,7 @@ static int bar_title_close_x(WindowClient* client, int bar_width, int* button_si
     *button_size = MAX(monitor->draw_context->font->height * 3 / 5, 4);
     if (!settings->windows.title_close)
         return bar_width;
-    const int button_x = bar_width - monitor->horizontal_padding / 2 - *button_size;
+    const int button_x = bar_width - monitor->draw_context->font->height / 2 - *button_size;
     return button_x > bar_width / 2 ? button_x : bar_width;
 }
 
@@ -74,12 +74,12 @@ static void bar_paint_title_bar(WindowClient* client, RenderBuffer* buffer, int 
     uint32_t private_dot_color;
     const int has_private_dot = bar_private_dot(client, &private_dot_color);
     const int dot_count = !!client->is_floating + has_private_dot;
-    int text_start =
-        monitor->horizontal_padding / 2 + dot_count * (dot_size + monitor->horizontal_padding / 3);
+    int text_start = monitor->draw_context->font->height / 2 +
+                     dot_count * (dot_size + monitor->draw_context->font->height / 3);
     if (settings->windows.title_center) {
         const int text_width = (int)drwl_font_getwidth(monitor->draw_context, title);
         text_start = MAX(MIN((buffer_width - text_width) / 2,
-                             close_button_x - monitor->horizontal_padding / 2 - text_width),
+                             close_button_x - monitor->draw_context->font->height / 2 - text_width),
                          text_start);
     }
 
@@ -96,12 +96,12 @@ static void bar_paint_title_bar(WindowClient* client, RenderBuffer* buffer, int 
     }
 
     if (has_private_dot)
-        bar_draw_pill(monitor, text_start - dot_size - monitor->horizontal_padding / 3,
+        bar_draw_pill(monitor, text_start - dot_size - monitor->draw_context->font->height / 3,
                       (buffer_height - dot_size) / 2, dot_size, dot_size,
                       bar_private_radius(dot_size), 0, private_dot_color);
     if (client->is_floating)
         bar_draw_pill(
-            monitor, text_start - dot_count * (dot_size + monitor->horizontal_padding / 3),
+            monitor, text_start - dot_count * (dot_size + monitor->draw_context->font->height / 3),
             (buffer_height - dot_size) / 2, dot_size, dot_size, dot_size / 2.0, 0, foreground);
     if (is_tab && client->title_x)
         bar_draw_pill(monitor, 0, buffer_height / 4, (int)MAX(monitor->wlr_output->scale, 1),
@@ -174,7 +174,7 @@ static int bar_on_close_button(WindowClient* client, double pointer_x, double po
         bar_title_close_x(client, client->title_buffer_width_px, &close_button_size);
     return close_button_x < client->title_buffer_width_px && buffer_y >= 0 &&
            buffer_y < monitor->titlebar_metrics.height_px &&
-           buffer_x >= close_button_x - monitor->horizontal_padding / 2 &&
+           buffer_x >= close_button_x - monitor->draw_context->font->height / 2 &&
            buffer_x < client->title_buffer_width_px;
 }
 

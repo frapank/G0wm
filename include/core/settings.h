@@ -201,6 +201,10 @@ typedef struct {
     int layout_symbol;
     unsigned int box_radius;
     unsigned int padding;
+    int margin_x;
+    int margin_y;
+    int content_padding;
+    unsigned int section_gap;
     float height;
     int single_monitor;
     int status;
