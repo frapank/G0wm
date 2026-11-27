@@ -200,6 +200,7 @@ typedef struct {
     unsigned int urgent_pulse;
     int layout_symbol;
     unsigned int box_radius;
+    int radius;
     unsigned int padding;
     int margin_x;
     int margin_y;

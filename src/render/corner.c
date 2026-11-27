@@ -93,10 +93,11 @@ int corner_client_radius(WindowClient* client)
 /* Radius the bar is cut to, in layout coordinates. */
 int corner_bar_radius(Monitor* monitor)
 {
-    if (!settings->windows.corner_radius)
-        return 0;
+    const int radius =
+        settings->bar.radius < 0 ? (int)settings->windows.corner_radius : settings->bar.radius;
+
     return MAX(
-        0, MIN((int)settings->windows.corner_radius,
+        0, MIN(radius,
                MIN(monitor->bar_metrics.logical_width, monitor->bar_metrics.logical_height) / 2));
 }
 

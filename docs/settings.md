@@ -225,6 +225,7 @@ rule {
 | `barurgentpulse` | `1200` | Length of one pulse of an urgent tag, in milliseconds. `0` turns it off. |
 | `barltsymbol` | `false` | Show the symbol of the current layout. |
 | `barboxradius` | `2` | Corner radius of the small squares marking the occupied tags, when `bartagdots` is off. |
+| `barradius` | `-1` | Corner radius of the bar, in pixels. Below `0` it follows `cornerpx`. |
 | `barpadding` | `0` | Space between the bar and the screen edges, in pixels. |
 | `barmarginx` | `-1` | Space between the bar and the left and right screen edges, in pixels. Below `0` it follows `barpadding`. |
 | `barmarginy` | `-1` | Space between the bar and the top or bottom screen edge, in pixels. Below `0` it follows `barpadding`. |

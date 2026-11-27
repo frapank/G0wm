@@ -330,6 +330,7 @@ static const Settings default_settings = {
         .urgent_pulse = 1200,
         .layout_symbol = 0,
         .box_radius = 2,
+        .radius = -1,
         .padding = 0,
         .margin_x = -1, // below 0 follows padding
         .margin_y = -1,

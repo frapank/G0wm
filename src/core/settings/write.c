@@ -310,6 +310,8 @@ static void settings_write_bar(const Settings* values)
     settings_write_int("barurgentpulse", values->bar.urgent_pulse);
     settings_write_bool("barltsymbol", values->bar.layout_symbol);
     settings_write_int("barboxradius", values->bar.box_radius);
+    settings_put_note("barradius", "corner radius of the bar, -1 follows cornerpx");
+    settings_write_int("barradius", values->bar.radius);
     settings_write_int("barpadding", values->bar.padding);
     settings_put_note("barmarginx", "px from the screen edges, -1 follows barpadding");
     settings_write_int("barmarginx", values->bar.margin_x);
