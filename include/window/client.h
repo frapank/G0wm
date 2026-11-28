@@ -32,6 +32,7 @@
 #endif
 
 #include "core/g0wm.h"
+#include "desktop/bar/title.h"
 #include "output/monitor.h"
 #include "render/buffer.h"
 #include "xdg-shell-protocol.h"
@@ -484,9 +485,9 @@ static inline uint32_t client_set_size(WindowClient* client, uint32_t width, uin
 {
 #ifdef XWAYLAND
     if (client_is_x11(client)) {
-        wlr_xwayland_surface_configure(client->surface.xwayland,
-                                       client->geometry.x + client->border_width,
-                                       client->geometry.y + client->border_width, width, height);
+        wlr_xwayland_surface_configure(
+            client->surface.xwayland, client->geometry.x + client->border_width,
+            client->geometry.y + client->border_width + bar_title_height(client), width, height);
         return 0;
     }
 #endif

@@ -20,6 +20,7 @@
 #include "core/settings.h"
 #include "core/util.h"
 #include "desktop/bar/bar.h"
+#include "desktop/bar/title.h"
 #include "input/pointer.h"
 #include "render/corner.h"
 #include "render/opacity.h"
@@ -91,12 +92,14 @@ static void xwayland_handle_request_configure(struct wl_listener* listener, void
     }
 
     if (client->is_floating && client != input_grab_client) {
-        client_resize(client,
-                      (struct wlr_box){ .x = event->x - client->border_width,
-                                        .y = event->y - client->border_width,
-                                        .width = event->width + client->border_width * 2,
-                                        .height = event->height + client->border_width * 2 },
-                      0);
+        const int title_height = bar_title_height(client);
+        client_resize(
+            client,
+            (struct wlr_box){ .x = event->x - client->border_width,
+                              .y = event->y - client->border_width - title_height,
+                              .width = event->width + client->border_width * 2,
+                              .height = event->height + client->border_width * 2 + title_height },
+            0);
     } else {
         layout_arrange(client->monitor);
     }
