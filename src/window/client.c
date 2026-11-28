@@ -514,8 +514,8 @@ void client_handle_map(struct wl_listener* listener, void*)
     /* Handle unmanaged clients first so we can return prior create borders */
     if (client_is_unmanaged(client)) {
         wl_list_insert(&unmanaged_clients, &client->unmanaged_link);
-        /* Unmanaged clients always are floating */
-        wlr_scene_node_reparent(&client->scene->node, layers[SCENE_LAYER_FLOATING]);
+        /* above every managed window, fullscreen ones too */
+        wlr_scene_node_reparent(&client->scene->node, layers[SCENE_LAYER_UNMANAGED]);
         wlr_scene_node_set_position(&client->scene->node, client->geometry.x, client->geometry.y);
         client_set_size(client, client->geometry.width, client->geometry.height);
         if (client_wants_focus(client)) {
