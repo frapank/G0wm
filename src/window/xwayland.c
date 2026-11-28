@@ -36,6 +36,7 @@ static void xwayland_handle_request_configure(struct wl_listener* listener, void
 static void xwayland_handle_dissociate(struct wl_listener* listener, void*);
 static void xwayland_handle_request_minimize(struct wl_listener* listener, void* data);
 static void xwayland_handle_set_hints(struct wl_listener* listener, void*);
+static void xwayland_handle_set_override_redirect(struct wl_listener* listener, void*);
 #endif /* XWAYLAND */
 
 /* function implementations */
@@ -113,6 +114,7 @@ void xwayland_handle_new_surface(struct wl_listener*, void* data)
     WindowClient* client = xsurface->data = util_calloc(1, sizeof(*client));
     client->surface.xwayland = xsurface;
     client->type = SURFACE_TYPE_X11;
+    client->unmanaged = xsurface->override_redirect;
     client->border_width = client_is_unmanaged(client) ? 0 : corner_border_width();
     client->opacity = client->unfocused_opacity = settings->opacity.unfocus;
     client->focused_opacity = settings->opacity.focus;
@@ -131,6 +133,22 @@ void xwayland_handle_new_surface(struct wl_listener*, void* data)
     LISTEN(&xsurface->events.request_minimize, &client->minimize, xwayland_handle_request_minimize);
     LISTEN(&xsurface->events.set_title, &client->set_title, client_handle_set_title);
     LISTEN(&xsurface->events.set_class, &client->set_app_id, client_handle_set_app_id);
+    LISTEN(&xsurface->events.set_override_redirect, &client->set_override_redirect,
+           xwayland_handle_set_override_redirect);
+}
+
+static void xwayland_handle_set_override_redirect(struct wl_listener* listener, void*)
+{
+    WindowClient* client = wl_container_of(listener, client, set_override_redirect);
+    struct wlr_surface* surface = client_surface(client);
+
+    if (!surface || !surface->mapped) {
+        client->unmanaged = client->surface.xwayland->override_redirect;
+        return;
+    }
+    /* lists, layer and border follow the type it was mapped with */
+    client_handle_unmap(&client->unmap, nullptr);
+    client_handle_map(&client->map, nullptr);
 }
 
 static void xwayland_handle_dissociate(struct wl_listener* listener, void*)

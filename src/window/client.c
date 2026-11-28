@@ -345,6 +345,7 @@ void client_handle_destroy(struct wl_listener* listener, void*)
         wl_list_remove(&client->dissociate.link);
         wl_list_remove(&client->set_hints.link);
         wl_list_remove(&client->minimize.link);
+        wl_list_remove(&client->set_override_redirect.link);
     } else
 #endif
     {
@@ -499,6 +500,10 @@ void client_handle_map(struct wl_listener* listener, void*)
     WindowClient* parent = nullptr;
     WindowClient* client = wl_container_of(listener, client, map);
 
+#ifdef XWAYLAND
+    if (client_is_x11(client))
+        client->unmanaged = client->surface.xwayland->override_redirect;
+#endif
     /* Create scene tree for this client and its border */
     client->scene = client_surface(client)->data = wlr_scene_tree_create(layers[SCENE_LAYER_TILED]);
     /* Enabled later by a call to layout_arrange() */
@@ -513,6 +518,8 @@ void client_handle_map(struct wl_listener* listener, void*)
 
     /* Handle unmanaged clients first so we can return prior create borders */
     if (client_is_unmanaged(client)) {
+        /* it may have been mapped managed before, with a border */
+        client->border_width = 0;
         wl_list_insert(&unmanaged_clients, &client->unmanaged_link);
         /* above every managed window, fullscreen ones too */
         wlr_scene_node_reparent(&client->scene->node, layers[SCENE_LAYER_UNMANAGED]);

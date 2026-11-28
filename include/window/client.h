@@ -90,6 +90,7 @@ struct WindowClient {
     struct wl_listener configure;
     struct wl_listener set_hints;
     struct wl_listener minimize;
+    struct wl_listener set_override_redirect;
 #endif
     struct wlr_scene_buffer* title_scene_buffer;
 #ifdef INTEGRATED_BACKGROUND
@@ -107,6 +108,8 @@ struct WindowClient {
     int cached_corner_radius, cached_corner_border_width; /* cached corner drawing parameters */
     uint32_t cached_corner_color;                         /* and the colour it was drawn with */
     unsigned int border_width;
+    /* override_redirect as of the map, X11 can change it any time */
+    int unmanaged;
     uint32_t tags;
     int is_floating, is_urgent, is_fullscreen, is_private;
     /* set by a rule or by hand, a change of always_private leaves it alone */
@@ -433,7 +436,7 @@ static inline int client_is_unmanaged([[maybe_unused]] WindowClient* client)
 {
 #ifdef XWAYLAND
     if (client_is_x11(client))
-        return client->surface.xwayland->override_redirect;
+        return client->unmanaged;
 #endif
     return 0;
 }
