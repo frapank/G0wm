@@ -68,12 +68,10 @@ extern const char* const settings_scheme_names[];
 extern const struct scfg_block* settings_builtin;
 
 uint32_t settings_pack_rgba(const float color[static 4]);
-void settings_load_builtin(void);
 void settings_apply(LoadedSettings* loaded, const struct scfg_block* block);
 void settings_validate(const struct scfg_block* want,
                        const struct scfg_block* got,
                        const char* path,
                        int* problems);
-char* settings_render(const Settings* values);
 
 #endif

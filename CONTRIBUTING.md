@@ -195,17 +195,15 @@ files share private declarations through an `internal.h` next to them.
 
 Every new file begins with the SPDX header the others have.
 
-A new setting touches five files: `src/core/settings/config.h`,
-`include/core/settings.h`, `src/core/settings/read.c`,
-`src/core/settings/write.c` and `docs/settings.md`. It is not finished until
-all five are done.
+A new setting touches four files: `src/core/settings/config`,
+`include/core/settings.h`, `src/core/settings/read.c` and `docs/settings.md`.
+It is not finished until all four are done.
 
 ### Comments and macros
 
 Comments are short and say why, not what. The code already shows what it does.
 
-- Use `/* ... */`. `//` is only for the IWYU pragmas and the short notes beside
-  a value in `config.h`.
+- Use `/* ... */`. `//` is only for the IWYU pragmas.
 - A comment that fits on one line stays on one line, with no final period. It
   goes above the code it explains, or after it on the same line for a field or
   a variable.

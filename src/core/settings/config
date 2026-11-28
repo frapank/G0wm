@@ -1,0 +1,439 @@
+# a setting left out keeps its default, one with no value is off
+
+look {
+	fonts monospace:size=10
+	colors {
+		# fg bg border
+		norm #ffffffff #000000ff #000000ff
+		sel #ffffffff #000000ff #000000ff
+		urg #ffffffff #000000ff #ff0000ff
+		title #888888ff #000000ff #000000ff
+		titlesel #ffffffff #000000ff #000000ff
+		status #ffffffff #000000ff #000000ff
+		notify #000000ff #ffffffff #e5a50aff
+		notifylow #000000ff #ffffffff #2ec27eff
+		notifycrit #000000ff #ffffffff #e01b24ff
+		runner #ffffffff #000000ff #000000ff
+		runnersuggest #aaaaaaff #000000ff #000000ff
+		runnersel #000000ff #ffffffff #000000ff
+		runnericon #ffffffff #2e2e2eff #4a4a4aff
+		# #00000000 follows norm, sel or urg
+		bar #00000000 #00000000 #00000000
+		tagempty #00000000 #00000000 #00000000
+		tagocc #00000000 #00000000 #00000000
+		tagsel #00000000 #00000000 #00000000
+		tagurg #00000000 #00000000 #00000000
+		border #00000000 #00000000 #00000000
+		bordersel #00000000 #00000000 #00000000
+		borderurg #00000000 #00000000 #00000000
+		traymenu #00000000 #00000000 #00000000
+		traymenusel #00000000 #00000000 #00000000
+		titleurg #00000000 #00000000 #00000000
+	}
+	rootcolor #000000ff
+	fullscreen_bg #000000ff
+	# empty for none
+	wallpaper ""
+	# up to 31
+	tags 1 2 3 4 5 6 7 8 9
+}
+
+windows {
+	borderpx 1
+	# normal or squircle
+	cornerstyle normal
+	cornerpx 0
+	gaps 1
+	gappx 3
+	# between windows, outer at the screen edges, -1 follows gappx
+	gappx_inner -1
+	gappx_outer -1
+	smartgaps false
+	titlebar true
+	titlepadding 6
+	# times the font height, 0 follows titlepadding
+	titleheight 0
+	titlecenter true
+	# shown with the pointer over it
+	titleclose true
+	titleclosecolor #ff5f57ff
+	privatecolor #9b59f6ff
+	# below 0 follows bartagdotround
+	privateround -1
+	# every window private, the dot marks public ones
+	alwaysprivate false
+	publiccolor #5bc8f5ff
+	# shown for a private window, {app} is its app id
+	privatetitle "{app}"
+	# px dragged on a title before the window moves
+	movethreshold 4
+	# px at which a moved floating window sticks, 0 off
+	movesnap 12
+}
+
+private {
+	# screen capture placeholder, only {app} is expanded
+	text ""
+	# optional image above the text, transparency is kept
+	image
+	imagesize 64
+	# relative to look.fonts, 1.2 is 20% larger
+	textscale 1.2
+	color #000000ff
+	textcolor #ffffffff
+}
+
+bar {
+	showbar true
+	topbar true
+	barwintitle false
+	# dots instead of the tag names
+	bartagdots true
+	# px, 0 for automatic
+	bartagdotsize 0
+	# px between dots, 0 for automatic
+	bartagdotgap 0
+	# selected pill, times the dot size
+	bartagdotwidth 3
+	# 0 square to 1 fully round corners
+	bartagdotround 1
+	# ms per pulse of an urgent tag, 0 off
+	barurgentpulse 1200
+	barltsymbol false
+	barboxradius 2
+	# corner radius of the bar, -1 follows cornerpx
+	barradius -1
+	barpadding 0
+	# px from the screen edges, -1 follows barpadding
+	barmarginx -1
+	barmarginy -1
+	# px around the text, -1 follows the font height
+	barcontentpad -1
+	# px between tags, layout, title, status and tray
+	barsectiongap 0
+	# times the font height, 0 for automatic
+	barheight 1.1
+	# one bar only, on the first monitor
+	barsinglemon false
+	# focus, all or main
+	barstatus main
+	showsystray true
+	systrayspacing 2
+	systraypadding 2
+	# 0 fills the bar
+	systrayiconsize 16
+	shownotifications true
+	# hidden from screen sharing until toggleprivatenotify
+	privatenotify true
+	# seconds
+	notification_timeout 5
+	notification_linewidth 4
+	notification_lineradius 2
+	notification_actionsign [r]
+	# {app} for application name
+	notification_privatetext "G0wm is hiding this notification"
+	# screen sharing shows no notification at all
+	notification_privatehide false
+	# left or right of the free part of the bar
+	notification_dot right
+	# #00000000 follows privatecolor
+	notification_privatecolor #00000000
+	# #00000000 follows publiccolor
+	notification_publiccolor #00000000
+	# shown while nothing is typed
+	runner_placeholder Run...
+	# 0 for none
+	runner_max_candidates 5
+	# 0 fits the font
+	runner_pillheight 1
+	# 0 for automatic
+	runner_pillpadding 1
+	# below 0 follows bartagdotround
+	runner_pillround -1
+	runner_fuzzy true
+	# none, selected or all
+	runner_icons selected
+	# 0 fits the font
+	runner_iconsize 0
+	# 0 square to 1 round, for a missing icon
+	runner_iconround 0.4
+	runner_iconborder 1
+	# 0 for none
+	runner_history_size 100
+	runner_shell /bin/sh
+	# runs a line starting with runner_termprefix
+	runner_terminal foot
+	runner_termprefix !
+	# runs a command without a terminal
+	runner_runprefix !!
+	runner_calcprefix =
+	runner_searchprefix ?
+	# %s is the query, opened with xdg-open
+	runner_searchurl https://duckduckgo.com/?q=%s
+	runner_windowprefix @
+	runner_tagprefix #
+	# lists the files of a path starting with / or ~
+	runner_files true
+	# searched after $PATH
+	runner_paths ""
+	# significant digits, up to 17
+	runner_calc_precision 10
+}
+
+opacity {
+	opacity_enabled true
+	opacity_focus 1
+	opacity_unfocus 1
+	# bar, title bars and borders
+	opacity_deco 1
+	# below 0 follows opacity_deco
+	opacity_bar -1
+	opacity_title -1
+	opacity_border -1
+	# normal or blur
+	opacity_type normal
+	blur_radius 15
+	blur_passes 1
+	blur_saturation 1.6
+	blur_brightness 1
+}
+
+input {
+	sloppyfocus true
+	xkb_rules {
+		rules
+		model
+		layout
+		variant
+		options
+	}
+	repeat_rate 25
+	repeat_delay 600
+	tap_delay 300
+	cursor_theme
+	cursor_size 24
+	hide_cursor_when_typing true
+	tap_to_click true
+	tap_and_drag true
+	drag_lock true
+	natural_scrolling false
+	disable_while_typing true
+	left_handed false
+	middle_button_emulation false
+	# none, 2fg, edge or on-button-down
+	scroll_method 2fg
+	# none, button-areas or clickfinger
+	click_method button-areas
+	# enabled, disabled or disabled-on-external-mouse
+	send_events_mode enabled
+	# none, flat or adaptive, speed from -1 to 1
+	accel_profile adaptive
+	accel_speed 0
+	# the same three, for touchpads
+	touchpad_natural_scrolling false
+	touchpad_accel_profile adaptive
+	touchpad_accel_speed 0
+	# held while pinching to zoom, none for off
+	pinchzoom_mod logo
+	# lrm or lmr
+	button_map lrm
+	# output names as wlr-randr shows them, none for all
+	tablet_output
+	# buttons on the right
+	tablet_left_handed false
+	# none: the one udev reports
+	touch_output
+}
+
+misc {
+	# silent, error, info or debug
+	log_level error
+	# a hidden fullscreen window keeps the screen awake
+	bypass_surface_visibility false
+	# tearing for fullscreen windows that ask for it
+	allow_tearing true
+	# VRR for fullscreen games and videos
+	auto_vrr true
+}
+
+# layout: symbol, then tile or tabbed
+layout "[ ]" tile
+layout ||| tabbed
+
+# rule: opacity 0 keeps the default, monitor -1 is the focused one, without private it follows alwaysprivate
+rule {
+	id Placeholder
+	title
+	tags 0
+	isfloating true
+	private true
+	privatetext
+	privatecolor #00000000
+	privatetextcolor #00000000
+	opacity_focus 0
+	opacity_unfocus 0
+	monitor -1
+}
+
+# monitor: the first matching name wins
+monitor {
+	name
+	mfact 0.55
+	nmaster 1
+	scale 1
+	layout "[ ]"
+	transform normal
+	x -1
+	y -1
+	width 0
+	height 0
+	refresh 0
+}
+
+# autostart: a command, run without a shell
+
+# key: modifiers+key, action, argument
+key logo+q spawn foot
+key logo+f spawn thunar
+key logo+b spawn firefox
+key Print spawn /bin/sh -c "grim -g \"$(slurp)\" - | swappy -f -"
+key logo+c killclient
+key logo+shift+v togglefloating
+key logo+shift+p toggleprivate
+key logo+ctrl+p toggleprivatenotify
+key logo+shift+g togglegaps
+key logo+shift+b togglebar
+key logo+shift+t toggletitlebar
+key logo+t toggletabbed |||
+key logo+shift+f togglefullscreen
+key logo+shift+r reloadsettings
+key logo+r runnertoggle
+key logo+n notifyscroll
+key logo+shift+n notifyopen
+key logo+ctrl+n notifynext
+key logo+alt+n notifyprev
+key logo+ctrl+shift+n notifydismissall
+key logo+a notifyactions
+key logo+h focusstack -1
+key logo+j focusstack 1
+key logo+k focusstack -1
+key logo+l focusstack 1
+key logo+shift+h movestack -1
+key logo+shift+j movestack 1
+key logo+shift+k movestack -1
+key logo+shift+l movestack 1
+key logo+ctrl+h resizewidth -50
+key logo+ctrl+l resizewidth 50
+key logo+ctrl+k resizeheight -50
+key logo+ctrl+j resizeheight 50
+key logo+o setopacityfocus 0.05
+key logo+alt+o setopacityfocus -0.05
+key logo+ctrl+o setopacityunfocus 0.05
+key logo+ctrl+alt+o setopacityunfocus -0.05
+key logo+shift+o toggleopacity
+key logo+alt+equal magnify 0.25
+key logo+alt+minus magnify -0.25
+key logo+alt+0 magnify 0
+key XF86AudioRaiseVolume spawn /bin/sh -c "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"
+key XF86AudioLowerVolume spawn /bin/sh -c "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
+key XF86AudioMute spawn /bin/sh -c "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+key XF86AudioMicMute spawn /bin/sh -c "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
+key XF86MonBrightnessUp spawn /bin/sh -c "brightnessctl s 10%+"
+key XF86MonBrightnessDown spawn /bin/sh -c "brightnessctl s 10%-"
+key XF86AudioNext spawn /bin/sh -c "playerctl next"
+key XF86AudioPause spawn /bin/sh -c "playerctl play-pause"
+key XF86AudioPlay spawn /bin/sh -c "playerctl play-pause"
+key XF86AudioPrev spawn /bin/sh -c "playerctl previous"
+key logo+i incnmaster 1
+key logo+d incnmaster -1
+key logo+Return zoom
+key logo+Tab view 0
+key logo+space setlayout
+key logo+0 view 4294967295
+key logo+shift+parenright tag 4294967295
+key logo+comma focusmon 4
+key logo+period focusmon 8
+key logo+shift+less tagmon 4
+key logo+shift+greater tagmon 8
+key logo+1 view 1
+key logo+ctrl+1 toggleview 1
+key logo+shift+exclam tag 1
+key logo+ctrl+shift+exclam toggletag 1
+key logo+2 view 2
+key logo+ctrl+2 toggleview 2
+key logo+shift+at tag 2
+key logo+ctrl+shift+at toggletag 2
+key logo+3 view 4
+key logo+ctrl+3 toggleview 4
+key logo+shift+numbersign tag 4
+key logo+ctrl+shift+numbersign toggletag 4
+key logo+4 view 8
+key logo+ctrl+4 toggleview 8
+key logo+shift+dollar tag 8
+key logo+ctrl+shift+dollar toggletag 8
+key logo+5 view 16
+key logo+ctrl+5 toggleview 16
+key logo+shift+percent tag 16
+key logo+ctrl+shift+percent toggletag 16
+key logo+6 view 32
+key logo+ctrl+6 toggleview 32
+key logo+shift+asciicircum tag 32
+key logo+ctrl+shift+asciicircum toggletag 32
+key logo+7 view 64
+key logo+ctrl+7 toggleview 64
+key logo+shift+ampersand tag 64
+key logo+ctrl+shift+ampersand toggletag 64
+key logo+8 view 128
+key logo+ctrl+8 toggleview 128
+key logo+shift+asterisk tag 128
+key logo+ctrl+shift+asterisk toggletag 128
+key logo+9 view 256
+key logo+ctrl+9 toggleview 256
+key logo+shift+parenleft tag 256
+key logo+ctrl+shift+parenleft toggletag 256
+key logo+shift+Escape quit
+key logo+Escape toggleinhibit
+key ctrl+alt+Terminate_Server quit
+key ctrl+alt+XF86Switch_VT_1 chvt 1
+key ctrl+alt+XF86Switch_VT_2 chvt 2
+key ctrl+alt+XF86Switch_VT_3 chvt 3
+key ctrl+alt+XF86Switch_VT_4 chvt 4
+key ctrl+alt+XF86Switch_VT_5 chvt 5
+key ctrl+alt+XF86Switch_VT_6 chvt 6
+key ctrl+alt+XF86Switch_VT_7 chvt 7
+key ctrl+alt+XF86Switch_VT_8 chvt 8
+key ctrl+alt+XF86Switch_VT_9 chvt 9
+key ctrl+alt+XF86Switch_VT_10 chvt 10
+key ctrl+alt+XF86Switch_VT_11 chvt 11
+key ctrl+alt+XF86Switch_VT_12 chvt 12
+
+# button: bar area, modifiers+button, action, argument
+button ltsymbol left setlayout "[ ]"
+button ltsymbol right setlayout |||
+button title middle zoom
+button title left notifyopen
+button title right notifydismiss
+button status middle spawn foot
+button tray left trayactivate
+button tray right traymenu
+button tagbar left view 0
+button tagbar right toggleview 0
+button tagbar logo+left tag 0
+button tagbar logo+right toggletag 0
+button tagbar wheel-up shiftview -1
+button tagbar wheel-down shiftview 1
+button wintitle wheel-up focusstack -1
+button wintitle wheel-down focusstack 1
+button client logo+left moveresize move
+button client logo+middle togglefloating
+button client logo+right moveresize resize
+button client logo+wheel-up magnify 0.25
+button client logo+wheel-down magnify -0.25
+button root logo+wheel-up magnify 0.25
+button root logo+wheel-down magnify -0.25
+
+# gesture: motion, fingers, action, argument
+gesture swipe-left 3 shiftview 1
+gesture swipe-right 3 shiftview -1
+
+# padbutton: button from 0, action, argument

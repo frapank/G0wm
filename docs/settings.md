@@ -55,7 +55,7 @@ windows {
 | List | several words on the same line |
 
 - Run `g0wm -c` to get a file with all the defaults. If you already have one,
-  it won't touch it and just prints the settings g0wm is using.
+  it won't touch it and just checks it.
 - You don't need to write every setting. Anything you leave out keeps its
   default. A text setting with no value is turned off.
 - If you make a typo, use the wrong kind of value or write a setting twice,

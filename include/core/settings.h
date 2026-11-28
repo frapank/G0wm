@@ -132,8 +132,8 @@ typedef struct {
     const char* private_text;
     uint32_t private_background;
     uint32_t private_foreground;
-    float focused_opacity;   /* 0 keeps the default from config.h */
-    float unfocused_opacity; /* 0 keeps the default from config.h */
+    float focused_opacity;   /* 0 keeps the global one */
+    float unfocused_opacity; /* 0 keeps the global one */
     int monitor_index;
 } ClientRule;
 

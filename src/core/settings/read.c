@@ -174,7 +174,7 @@ static uint32_t settings_hex_value(const char* text, uint32_t fallback)
     return fallback;
 }
 
-/* the getters keep the value config.h gave when the file has nothing usable */
+/* the getters keep the default when the file has nothing usable */
 static int settings_get_bool(const struct scfg_block* block, const char* key, int fallback)
 {
     const char* text = settings_param_at(settings_find_directive(block, key), 0);

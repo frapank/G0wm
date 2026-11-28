@@ -5,7 +5,7 @@ SPDX-PackageDownloadLocation = "https://codeberg.org/frapank/G0wm"
 # the parts of dwl that came from dwm, sway and tinywl
 [[annotations]]
 path = [
-    "src/core/g0wm/**", "src/core/settings/config.h", "src/input/pointer.c",
+    "src/core/g0wm/**", "src/core/settings/config", "src/input/pointer.c",
     "src/input/keyboard.c", "src/input/gesture.c", "src/input/seat.c",
     "src/input/internal.h", "src/output/lock.c", "src/output/monitor.c",
     "src/window/client.c", "src/window/layout.c", "src/window/xwayland.c",
