@@ -30,7 +30,7 @@ EXTDIR   = external
 BUILDDIR = build
 GENDIR   = $(BUILDDIR)/protocols
 
-G0WMCPPFLAGS = -I$(INCDIR) -isystem $(EXTDIR) -I$(GENDIR) \
+G0WMCPPFLAGS = -I$(INCDIR) -isystem $(EXTDIR) -I$(GENDIR) -I$(BUILDDIR) \
 	-DWLR_USE_UNSTABLE -D_POSIX_C_SOURCE=200809L \
 	-DVERSION=\"$(VERSION)\" $(XWAYLAND) $(BACKGROUND) -MMD -MP
 G0WMDEVCFLAGS = -g -Wpedantic -Wall -Wextra \
@@ -102,6 +102,14 @@ $(BUILDDIR)/version: FORCE
 
 $(BUILDDIR)/core/g0wm/main.o $(BUILDDIR)/output/monitor.o: $(BUILDDIR)/version
 
+# The default config, as the bytes of a C array.
+$(BUILDDIR)/config.inc: $(SRCDIR)/core/settings/config
+	@printf '  GEN     %s\n' '$@'
+	@mkdir -p $(@D)
+	$(Q)od -An -v -tx1 $< | sed 's/\([0-9a-f][0-9a-f]\)/0x\1,/g' >$@
+
+$(BUILDDIR)/core/settings/settings.o: $(BUILDDIR)/config.inc
+
 $(ENUM_PROTOCOLS:%=$(GENDIR)/%-protocol.h): SCAN_MODE = enum-header
 $(SERVER_PROTOCOLS:%=$(GENDIR)/%-protocol.h): SCAN_MODE = server-header
 
@@ -110,10 +118,9 @@ $(GENDIR)/%-protocol.h: %.xml
 	@mkdir -p $(@D)
 	$(Q)$(WAYLAND_SCANNER) $(SCAN_MODE) $< $@
 
-# Keep external/ and the hand-aligned config.h out of clang-format.
-FORMAT_FILES = $(filter-out $(SRCDIR)/core/settings/config.h, \
-	$(wildcard $(SRCDIR)/*/*.c $(SRCDIR)/*/*/*.c $(SRCDIR)/*/*/*.h \
-	$(INCDIR)/*/*.h $(INCDIR)/*/*/*.h))
+# Keep external/ out of clang-format.
+FORMAT_FILES = $(wildcard $(SRCDIR)/*/*.c $(SRCDIR)/*/*/*.c $(SRCDIR)/*/*/*.h \
+	$(INCDIR)/*/*.h $(INCDIR)/*/*/*.h)
 
 format:
 	@printf '  FORMAT  sources\n'
@@ -128,7 +135,7 @@ format-check:
 
 test: g0wm
 	$(Q)sh tests/config.sh ./g0wm $(BUILDDIR)
-	@printf '  TEST    config round trip ok\n'
+	@printf '  TEST    config ok\n'
 
 shellcheck:
 	@printf '  CHECK   shell scripts\n'
@@ -173,7 +180,7 @@ install: g0wm
 	$(Q)install -Dm644 docs/g0wm.1 $(DESTDIR)$(MANDIR)/man1/g0wm.1
 	$(Q)install -Dm644 share/g0wm.desktop \
 		$(DESTDIR)$(DATADIR)/wayland-sessions/g0wm.desktop
-	@[ -n "$(DESTDIR)" ] || [ "`id -u`" = 0 ] || ./g0wm -c >/dev/null
+	@[ -n "$(DESTDIR)" ] || [ "`id -u`" = 0 ] || ./g0wm -c
 
 uninstall remove:
 	@printf '  REMOVE  %s\n' 'g0wm'

@@ -50,9 +50,6 @@
 /* function declarations */
 static void settings_reload(const ActionArg*);
 
-/* the only file that includes it: these are the definitions */
-#include "config.h"
-
 /* variables */
 /* tables end on { 0, nullptr }; a real zero value is listed before it */
 /* in combo order: logo+shift+q */
@@ -237,8 +234,12 @@ static const int settings_scheme_bases[COLOR_SCHEME_COUNT] = {
     [COLOR_SCHEME_TRAY_MENU_SELECTED] = COLOR_SCHEME_SELECTED,
     [COLOR_SCHEME_TITLE_URGENT] = COLOR_SCHEME_URGENT,
 };
-/* config.h's settings, read back: what the file is checked against and what
- * fills in for what it leaves out */
+/* the default config: what -c writes, what the file is checked against and
+ * what fills in for what it leaves out */
+static const char settings_default[] = {
+#include "config.inc"
+    0
+};
 const struct scfg_block* settings_builtin;
 
 struct SettingsAllocation {
@@ -251,7 +252,7 @@ Settings* settings = &startup_settings;
 static LoadedSettings* active_settings;
 static LoadedSettings* retired_settings;
 static struct wl_event_source* settings_cleanup_source;
-static struct scfg_block builtin_block;
+static LoadedSettings* builtin_settings;
 static int settings_initialized;
 
 static void settings_destroy(LoadedSettings* loaded)
@@ -285,8 +286,8 @@ void settings_finish(void)
     settings_free_retired(nullptr);
     settings_destroy(active_settings);
     active_settings = nullptr;
-    scfg_block_finish(&builtin_block);
-    builtin_block = (struct scfg_block){ 0 };
+    settings_destroy(builtin_settings);
+    builtin_settings = nullptr;
     settings_builtin = nullptr;
     settings = &startup_settings;
 }
@@ -301,32 +302,29 @@ void* settings_alloc(LoadedSettings* loaded, size_t count, size_t size)
     return allocation->data;
 }
 
+static void settings_load_builtin(void)
+{
+    builtin_settings = util_calloc(1, sizeof *builtin_settings);
+    FILE* file = fmemopen((char*)settings_default, sizeof settings_default - 1, "r");
+    if (!file)
+        util_die("config: cannot open defaults");
+    int result = scfg_parse_file(&builtin_settings->tree, file);
+    int close_result = fclose(file);
+    if (result || close_result)
+        util_die("config: cannot parse defaults");
+    settings_builtin = &builtin_settings->tree;
+    settings_apply(builtin_settings, settings_builtin);
+}
+
 static void settings_initialize(void)
 {
     if (settings_initialized)
         return;
-    startup_settings = default_settings;
+    settings_load_builtin();
+    settings = &builtin_settings->values;
     if (atexit(settings_finish))
         util_die("config: cannot register settings cleanup");
     settings_initialized = 1;
-}
-
-void settings_load_builtin(void)
-{
-    if (settings_builtin)
-        return;
-    char* text = settings_render(&default_settings);
-    if (!text)
-        util_die("config: cannot render defaults");
-    FILE* file = fmemopen(text, strlen(text), "r");
-    if (!file)
-        util_die("config: cannot open defaults");
-    int result = scfg_parse_file(&builtin_block, file);
-    int close_result = fclose(file);
-    free(text);
-    if (result || close_result)
-        util_die("config: cannot parse defaults");
-    settings_builtin = &builtin_block;
 }
 
 /* function implementations */
@@ -381,9 +379,8 @@ int settings_make_dirs(char* path)
     return mkdir(path, 0755) < 0 && errno != EEXIST ? -1 : 0;
 }
 
-/* -c: write the defaults when there are none, read back whatever is there,
- * then print what g0wm ends up with. Notes go to stderr, the settings to
- * stdout, so the two can be told apart. */
+/* -c: write the defaults when there are none, then read back whatever is
+ * there, so its problems are reported */
 int settings_write(void)
 {
     settings_initialize();
@@ -407,17 +404,12 @@ int settings_write(void)
             fprintf(stderr, "g0wm: cannot create %s: %s\n", dir, strerror(errno));
             return 1;
         }
-        char* defaults = settings_render(settings);
-        if (!defaults)
-            return 1;
         FILE* file = fopen(path, "w");
         if (!file) {
             fprintf(stderr, "g0wm: cannot write %s: %s\n", path, strerror(errno));
-            free(defaults);
             return 1;
         }
-        fputs(defaults, file);
-        free(defaults);
+        fputs(settings_default, file);
         if (fclose(file) != 0) {
             fprintf(stderr, "g0wm: cannot write %s: %s\n", path, strerror(errno));
             return 1;
@@ -425,13 +417,7 @@ int settings_write(void)
         fprintf(stderr, "g0wm: wrote %s\n", path);
     }
 
-    settings_load();
-    char* effective = settings_render(settings);
-    if (!effective)
-        return 1;
-    fputs(effective, stdout);
-    free(effective);
-    return 0;
+    return settings_load() ? 0 : 1;
 }
 
 bool settings_load(void)
@@ -448,14 +434,13 @@ bool settings_load(void)
         return false;
     }
     LoadedSettings* loaded = util_calloc(1, sizeof *loaded);
-    loaded->values = default_settings;
+    loaded->values = builtin_settings->values;
     if (scfg_load_file(&loaded->tree, path) < 0) {
         fprintf(stderr, "g0wm: cannot read %s\n", path);
         settings_destroy(loaded);
         return false;
     }
 
-    settings_load_builtin();
     int problems = 0;
     settings_validate(settings_builtin, &loaded->tree, "", &problems);
     settings_apply(loaded, &loaded->tree);

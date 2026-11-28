@@ -692,7 +692,7 @@ void setup(void)
     /* Passing nullptr as the theme name makes libxcursor look for a theme
      * called "default", which many systems don't ship; wlroots then falls back
      * to a fixed-size built-in cursor that ignores cursor_size entirely. Naming
-     * a theme explicitly in config.h avoids that. */
+     * a theme explicitly in the config avoids that. */
     char cursor_size_env[8];
     snprintf(cursor_size_env, sizeof(cursor_size_env), "%d", settings->input.cursor_size);
     cursor_manager =
