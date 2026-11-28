@@ -157,7 +157,8 @@ static void xwayland_handle_set_hints(struct wl_listener* listener, void*)
 {
     WindowClient* client = wl_container_of(listener, client, set_hints);
     struct wlr_surface* surface = client_surface(client);
-    if (client == client_top(selected_monitor) || !client->surface.xwayland->hints)
+    if (client_is_unmanaged(client) || client == client_top(selected_monitor) ||
+        !client->surface.xwayland->hints)
         return;
 
     client->is_urgent = xcb_icccm_wm_hints_get_urgency(client->surface.xwayland->hints);

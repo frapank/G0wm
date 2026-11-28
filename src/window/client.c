@@ -901,6 +901,7 @@ void client_handle_unmap(struct wl_listener* listener, void*)
     buffer_pool_drop(client->privacy_buffer_pool, LENGTH(client->privacy_buffer_pool));
     client->title_buffer_width_px = 0;
     for (int i = 0; i < 4; i++) {
+        client->border_rects[i] = nullptr;
         client->corner_buffers[i] = nullptr;
         buffer_pool_drop(client->corner_buffer_pool[i], LENGTH(client->corner_buffer_pool[i]));
     }
