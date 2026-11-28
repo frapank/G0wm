@@ -8,7 +8,7 @@ trim_trailing_whitespace = true
 indent_style = space
 indent_size = 4
 
-[{Makefile,*.mk,configure}]
+[{Makefile,*.mk,configure,src/core/settings/config}]
 indent_style = tab
 indent_size = 8
 
