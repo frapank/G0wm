@@ -398,8 +398,10 @@ static void cleanup_listeners(void)
     wl_list_remove(&start_drag.link);
     wl_list_remove(&new_session_lock.link);
 #ifdef XWAYLAND
-    wl_list_remove(&new_xwayland_surface.link);
-    wl_list_remove(&xwayland_ready.link);
+    if (xwayland) {
+        wl_list_remove(&new_xwayland_surface.link);
+        wl_list_remove(&xwayland_ready.link);
+    }
 #endif
 }
 
