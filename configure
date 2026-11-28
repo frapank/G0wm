@@ -34,7 +34,7 @@ Features:
   --disable-xwayland      build without X11 support
   --no-integrated-background
                           build without the built-in wallpaper renderer;
-                          the wallpaper setting in config.h is ignored
+                          the wallpaper and blur settings are ignored
   --debug                 -O0 -g3, no frame pointer omission
   --release               -O2 (default)
   --enable-sanitizers     build with ASan and UBSan

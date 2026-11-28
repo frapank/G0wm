@@ -59,13 +59,12 @@ setup. Don't run g0wm with sudo.
 
 ## Config or apps not working
 
-Run `g0wm -c` to check your config. It keeps the file you have, reports
-problems on stderr and prints the settings it ends up using. If you don't
-have a file yet, it creates one. Read the messages even if it exits successfully.
+Run `g0wm -c` to check your config. It keeps the file you have and reports
+problems on stderr. If you don't have a file yet, it creates one. Read the messages even if it exits successfully.
 
 The config is in `~/.config/g0wm/config`, or `$XDG_CONFIG_HOME/g0wm/config`
 if you set that variable. [Settings](settings.md) has the names and format.
-A build without the integrated background won't accept wallpaper or blur
+A build without the integrated background ignores the wallpaper and blur
 settings. Super+Shift+R reloads the file; some input changes need a restart.
 
 The default terminal is `foot`. Install it or change the terminal binding
