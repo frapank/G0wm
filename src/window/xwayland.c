@@ -37,6 +37,7 @@ static void xwayland_handle_dissociate(struct wl_listener* listener, void*);
 static void xwayland_handle_request_minimize(struct wl_listener* listener, void* data);
 static void xwayland_handle_set_hints(struct wl_listener* listener, void*);
 static void xwayland_handle_set_override_redirect(struct wl_listener* listener, void*);
+static void xwayland_handle_set_geometry(struct wl_listener* listener, void*);
 #endif /* XWAYLAND */
 
 /* function implementations */
@@ -135,6 +136,7 @@ void xwayland_handle_new_surface(struct wl_listener*, void* data)
     LISTEN(&xsurface->events.set_class, &client->set_app_id, client_handle_set_app_id);
     LISTEN(&xsurface->events.set_override_redirect, &client->set_override_redirect,
            xwayland_handle_set_override_redirect);
+    LISTEN(&xsurface->events.set_geometry, &client->set_geometry, xwayland_handle_set_geometry);
 }
 
 static void xwayland_handle_set_override_redirect(struct wl_listener* listener, void*)
@@ -149,6 +151,18 @@ static void xwayland_handle_set_override_redirect(struct wl_listener* listener, 
     /* lists, layer and border follow the type it was mapped with */
     client_handle_unmap(&client->unmap, nullptr);
     client_handle_map(&client->map, nullptr);
+}
+
+static void xwayland_handle_set_geometry(struct wl_listener* listener, void*)
+{
+    WindowClient* client = wl_container_of(listener, client, set_geometry);
+    struct wlr_surface* surface = client_surface(client);
+
+    /* override-redirect windows move themselves, no request reaches us */
+    if (!client_is_unmanaged(client) || !surface || !surface->mapped)
+        return;
+    client_get_geometry(client, &client->geometry);
+    wlr_scene_node_set_position(&client->scene->node, client->geometry.x, client->geometry.y);
 }
 
 static void xwayland_handle_dissociate(struct wl_listener* listener, void*)

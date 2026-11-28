@@ -346,6 +346,7 @@ void client_handle_destroy(struct wl_listener* listener, void*)
         wl_list_remove(&client->set_hints.link);
         wl_list_remove(&client->minimize.link);
         wl_list_remove(&client->set_override_redirect.link);
+        wl_list_remove(&client->set_geometry.link);
     } else
 #endif
     {

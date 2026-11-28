@@ -91,6 +91,7 @@ struct WindowClient {
     struct wl_listener set_hints;
     struct wl_listener minimize;
     struct wl_listener set_override_redirect;
+    struct wl_listener set_geometry;
 #endif
     struct wlr_scene_buffer* title_scene_buffer;
 #ifdef INTEGRATED_BACKGROUND
