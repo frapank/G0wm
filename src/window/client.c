@@ -883,6 +883,7 @@ void client_handle_unmap(struct wl_listener* listener, void*)
     if (client_surface(client))
         client_surface(client)->data = nullptr;
     wlr_scene_node_destroy(&client->scene->node);
+    client->scene = nullptr;
     client->title_scene_buffer = nullptr;
     client->scene_geometry = (struct wlr_box){};
     client->scene_geometry_pending = false;
