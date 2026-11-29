@@ -45,10 +45,15 @@ static void xwayland_handle_set_geometry(struct wl_listener* listener, void*);
 static void xwayland_handle_request_activate(struct wl_listener* listener, void*)
 {
     WindowClient* client = wl_container_of(listener, client, activate);
+    struct wlr_surface* surface = client_surface(client);
 
-    /* Only "managed" windows can be activated */
-    if (!client_is_unmanaged(client))
-        wlr_xwayland_surface_activate(client->surface.xwayland, 1);
+    /* the X focus must follow ours, so ask for attention like xdg-activation */
+    if (client_is_unmanaged(client) || client == client_top(selected_monitor))
+        return;
+    client->is_urgent = 1;
+    bar_draw_all();
+    if (surface && surface->mapped)
+        opacity_set_border_color(client, COLOR_SCHEME_BORDER_URGENT);
 }
 
 static void xwayland_handle_associate(struct wl_listener* listener, void*)
