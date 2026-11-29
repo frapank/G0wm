@@ -206,8 +206,9 @@ static void xwayland_handle_set_hints(struct wl_listener* listener, void*)
     client->is_urgent = xcb_icccm_wm_hints_get_urgency(client->surface.xwayland->hints);
     bar_draw_all();
 
-    if (client->is_urgent && surface && surface->mapped)
-        opacity_set_border_color(client, COLOR_SCHEME_BORDER_URGENT);
+    if (surface && surface->mapped)
+        opacity_set_border_color(client, client->is_urgent ? COLOR_SCHEME_BORDER_URGENT
+                                                           : COLOR_SCHEME_BORDER);
 }
 
 void xwayland_handle_ready(struct wl_listener*, void*)
