@@ -53,6 +53,19 @@ void lock_focus(struct wlr_surface* surface)
         wlr_seat_keyboard_notify_clear_focus(seat);
 }
 
+/* whether a live lock surface has the keyboard */
+int lock_holds_keyboard(void)
+{
+    struct wlr_session_lock_surface_v1* lock_surface;
+
+    if (!lock_current)
+        return 0;
+    wl_list_for_each(lock_surface, &lock_current->surfaces, link)
+        if (lock_surface->surface == seat->keyboard_state.focused_surface)
+            return 1;
+    return 0;
+}
+
 static void lock_handle_new_surface(struct wl_listener* listener, void* data)
 {
     SessionLock* lock = wl_container_of(listener, lock, new_surface);
@@ -69,7 +82,7 @@ static void lock_handle_new_surface(struct wl_listener* listener, void* data)
     LISTEN(&lock_surface->events.destroy, &monitor->destroy_lock_surface,
            lock_handle_surface_destroy);
 
-    if (monitor == selected_monitor)
+    if (monitor == selected_monitor || !lock_holds_keyboard())
         lock_focus(lock_surface->surface);
 }
 
@@ -105,10 +118,16 @@ void lock_handle_surface_destroy(struct wl_listener* listener, void*)
     if (lock_surface->surface != seat->keyboard_state.focused_surface)
         return;
 
-    if (lock_active && lock_current && !wl_list_empty(&lock_current->surfaces)) {
-        struct wlr_session_lock_surface_v1* focus_candidate =
-            wl_container_of(lock_current->surfaces.next, focus_candidate, link);
-        lock_focus(focus_candidate->surface);
+    if (lock_active && lock_current) {
+        struct wlr_session_lock_surface_v1* focus_candidate;
+        /* wlroots still lists the surface going away */
+        wl_list_for_each(focus_candidate, &lock_current->surfaces, link) {
+            if (focus_candidate != lock_surface) {
+                lock_focus(focus_candidate->surface);
+                return;
+            }
+        }
+        wlr_seat_keyboard_clear_focus(seat);
     } else if (!lock_active) {
         client_focus(client_top(selected_monitor), 1);
     } else {
