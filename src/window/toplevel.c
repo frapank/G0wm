@@ -10,6 +10,7 @@
 #include <wlr/types/wlr_ext_image_capture_source_v1.h>
 #include <wlr/types/wlr_foreign_toplevel_management_v1.h>
 #include <wlr/types/wlr_output.h>
+#include <wlr/types/wlr_scene.h>
 
 #include "core/g0wm.h"
 #include "output/privacy.h"
@@ -32,9 +33,21 @@ void toplevel_handle_new_capture_request(struct wl_listener*, void* data)
 
     if (!client)
         return;
+    /* a scene of its own, the shared one would show what is drawn over it */
+    if (!client->capture_scene) {
+        if (!(client->capture_scene = wlr_scene_create()))
+            return;
+        client->capture_scene->restack_xwayland_surfaces = false;
+        if (!wlr_scene_subsurface_tree_create(&client->capture_scene->tree,
+                                              client_surface(client))) {
+            wlr_scene_node_destroy(&client->capture_scene->tree.node);
+            client->capture_scene = nullptr;
+            return;
+        }
+    }
     if (!client->capture_source &&
         !(client->capture_source = wlr_ext_image_capture_source_v1_create_with_scene_node(
-              &client->scene_surface->node, event_loop, allocator, renderer)))
+              &client->capture_scene->tree.node, event_loop, allocator, renderer)))
         return;
     privacy_shield_client(client);
     wlr_ext_foreign_toplevel_image_capture_source_manager_v1_request_accept(request,
@@ -118,6 +131,9 @@ void toplevel_unmap(WindowClient* client)
         wlr_ext_foreign_toplevel_handle_v1_destroy(client->ext_foreign_toplevel);
         client->ext_foreign_toplevel = nullptr;
     }
+    if (client->capture_scene)
+        wlr_scene_node_destroy(&client->capture_scene->tree.node);
+    client->capture_scene = nullptr;
     client->capture_source = nullptr; /* freed with the scene node */
 }
 
