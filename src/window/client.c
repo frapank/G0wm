@@ -588,7 +588,7 @@ void client_handle_map(struct wl_listener* listener, void*)
      * we always consider floating, clients that have parent and thus
      * we set the same tags and monitor as its parent.
      * If there is no parent, apply rules */
-    if ((parent = client_get_parent(client))) {
+    if ((parent = client_get_parent(client)) && parent->monitor) {
         client->is_floating = 1;
         if (parent->is_private)
             client->is_private = client->private_explicit = 1;
