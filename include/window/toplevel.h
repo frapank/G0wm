@@ -10,6 +10,7 @@
 
 #include "core/g0wm.h"
 
+void toplevel_capture_update(WindowClient* client);
 void toplevel_handle_new_capture_request(struct wl_listener*, void* data);
 void toplevel_focus(WindowClient* client);
 void toplevel_map(WindowClient* client);

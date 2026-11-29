@@ -127,6 +127,9 @@ struct WindowClient {
     struct wlr_ext_foreign_toplevel_handle_v1* ext_foreign_toplevel;
     struct wlr_ext_image_capture_source_v1* capture_source;
     struct wlr_scene* capture_scene;
+    struct wlr_scene_tree* capture_surface;
+    struct wlr_scene_rect* capture_mask;
+    struct wl_listener capture_commit;
     struct wl_listener foreign_toplevel_activate;
     struct wl_listener foreign_toplevel_close;
     struct wl_listener foreign_toplevel_fullscreen;

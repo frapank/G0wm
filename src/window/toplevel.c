@@ -18,6 +18,7 @@
 #include "window/toplevel.h"
 
 /* function declarations */
+static void toplevel_handle_capture_commit(struct wl_listener* listener, void*);
 static void toplevel_handle_request_activate(struct wl_listener* listener, void*);
 static void toplevel_handle_request_close(struct wl_listener* listener, void*);
 static void toplevel_handle_request_fullscreen(struct wl_listener* listener, void* data);
@@ -26,6 +27,26 @@ static void toplevel_handle_request_fullscreen(struct wl_listener* listener, voi
 static WindowClient* toplevel_active;
 
 /* function implementations */
+/* a private window is captured as a blank of its size, so no change in it shows */
+void toplevel_capture_update(WindowClient* client)
+{
+    struct wlr_surface* surface = client_surface(client);
+
+    if (!client->capture_scene)
+        return;
+    wlr_scene_node_set_enabled(&client->capture_surface->node, !client->is_private);
+    wlr_scene_node_set_enabled(&client->capture_mask->node, client->is_private);
+    if (client->is_private && surface)
+        wlr_scene_rect_set_size(client->capture_mask, surface->current.width,
+                                surface->current.height);
+}
+
+static void toplevel_handle_capture_commit(struct wl_listener* listener, void*)
+{
+    WindowClient* client = wl_container_of(listener, client, capture_commit);
+    toplevel_capture_update(client);
+}
+
 void toplevel_handle_new_capture_request(struct wl_listener*, void* data)
 {
     struct wlr_ext_foreign_toplevel_image_capture_source_manager_v1_request* request = data;
@@ -38,12 +59,17 @@ void toplevel_handle_new_capture_request(struct wl_listener*, void* data)
         if (!(client->capture_scene = wlr_scene_create()))
             return;
         client->capture_scene->restack_xwayland_surfaces = false;
-        if (!wlr_scene_subsurface_tree_create(&client->capture_scene->tree,
-                                              client_surface(client))) {
+        if (!(client->capture_surface = wlr_scene_subsurface_tree_create(
+                  &client->capture_scene->tree, client_surface(client))) ||
+            !(client->capture_mask = wlr_scene_rect_create(&client->capture_scene->tree, 0, 0,
+                                                           (float[4]){ 0, 0, 0, 1 }))) {
             wlr_scene_node_destroy(&client->capture_scene->tree.node);
             client->capture_scene = nullptr;
             return;
         }
+        LISTEN(&client_surface(client)->events.commit, &client->capture_commit,
+               toplevel_handle_capture_commit);
+        toplevel_capture_update(client);
     }
     if (!client->capture_source &&
         !(client->capture_source = wlr_ext_image_capture_source_v1_create_with_scene_node(
@@ -131,8 +157,10 @@ void toplevel_unmap(WindowClient* client)
         wlr_ext_foreign_toplevel_handle_v1_destroy(client->ext_foreign_toplevel);
         client->ext_foreign_toplevel = nullptr;
     }
-    if (client->capture_scene)
+    if (client->capture_scene) {
+        wl_list_remove(&client->capture_commit.link);
         wlr_scene_node_destroy(&client->capture_scene->tree.node);
+    }
     client->capture_scene = nullptr;
     client->capture_source = nullptr; /* freed with the scene node */
 }

@@ -408,11 +408,14 @@ void privacy_handle_new_capture_session(struct wl_listener*, void* data)
 void privacy_damage(void)
 {
     Monitor* monitor;
+    WindowClient* client;
 
     wl_list_for_each(monitor, &monitors, link) {
         wlr_damage_ring_add_whole(&monitor->scene_output->damage_ring);
         wlr_output_schedule_frame(monitor->wlr_output);
     }
+    wl_list_for_each(client, &clients, link)
+        toplevel_capture_update(client);
 }
 
 void privacy_finish(void)
