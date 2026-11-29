@@ -152,8 +152,7 @@ static void monitor_handle_destroy(struct wl_listener* listener, void*)
             wlr_layer_surface_v1_destroy(layer_surface->layer_surface);
     }
 
-    for (size_t i = 0; i < LENGTH(monitor->bar_buffer_pool); i++)
-        wlr_buffer_drop(&monitor->bar_buffer_pool[i]->base);
+    buffer_pool_drop(monitor->bar_buffer_pool, LENGTH(monitor->bar_buffer_pool));
     buffer_pool_drop(monitor->capture_buffer_pool, LENGTH(monitor->capture_buffer_pool));
 #ifdef INTEGRATED_BACKGROUND
     buffer_pool_drop(monitor->wallpaper_buffer_pool, LENGTH(monitor->wallpaper_buffer_pool));
@@ -884,7 +883,7 @@ void monitor_update_layout(struct wl_listener*, void*)
                 client_set_monitor(client, selected_monitor, client->tags);
         }
         client_focus(client_top(selected_monitor), 1);
-        if (selected_monitor->lock_surface) {
+        if (selected_monitor->lock_surface && !lock_holds_keyboard()) {
             lock_focus(selected_monitor->lock_surface->surface);
             client_activate_surface(selected_monitor->lock_surface->surface, 1);
         }

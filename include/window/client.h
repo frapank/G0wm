@@ -32,6 +32,7 @@
 #endif
 
 #include "core/g0wm.h"
+#include "desktop/bar/title.h"
 #include "output/monitor.h"
 #include "render/buffer.h"
 #include "xdg-shell-protocol.h"
@@ -89,6 +90,8 @@ struct WindowClient {
     struct wl_listener configure;
     struct wl_listener set_hints;
     struct wl_listener minimize;
+    struct wl_listener set_override_redirect;
+    struct wl_listener set_geometry;
 #endif
     struct wlr_scene_buffer* title_scene_buffer;
 #ifdef INTEGRATED_BACKGROUND
@@ -106,6 +109,8 @@ struct WindowClient {
     int cached_corner_radius, cached_corner_border_width; /* cached corner drawing parameters */
     uint32_t cached_corner_color;                         /* and the colour it was drawn with */
     unsigned int border_width;
+    /* override_redirect as of the map, X11 can change it any time */
+    int unmanaged;
     uint32_t tags;
     int is_floating, is_urgent, is_fullscreen, is_private;
     /* set by a rule or by hand, a change of always_private leaves it alone */
@@ -121,6 +126,10 @@ struct WindowClient {
     struct wlr_foreign_toplevel_handle_v1* foreign_toplevel;
     struct wlr_ext_foreign_toplevel_handle_v1* ext_foreign_toplevel;
     struct wlr_ext_image_capture_source_v1* capture_source;
+    struct wlr_scene* capture_scene;
+    struct wlr_scene_tree* capture_surface;
+    struct wlr_scene_rect* capture_mask;
+    struct wl_listener capture_commit;
     struct wl_listener foreign_toplevel_activate;
     struct wl_listener foreign_toplevel_close;
     struct wl_listener foreign_toplevel_fullscreen;
@@ -432,7 +441,7 @@ static inline int client_is_unmanaged([[maybe_unused]] WindowClient* client)
 {
 #ifdef XWAYLAND
     if (client_is_x11(client))
-        return client->surface.xwayland->override_redirect;
+        return client->unmanaged;
 #endif
     return 0;
 }
@@ -484,9 +493,9 @@ static inline uint32_t client_set_size(WindowClient* client, uint32_t width, uin
 {
 #ifdef XWAYLAND
     if (client_is_x11(client)) {
-        wlr_xwayland_surface_configure(client->surface.xwayland,
-                                       client->geometry.x + client->border_width,
-                                       client->geometry.y + client->border_width, width, height);
+        wlr_xwayland_surface_configure(
+            client->surface.xwayland, client->geometry.x + client->border_width,
+            client->geometry.y + client->border_width + bar_title_height(client), width, height);
         return 0;
     }
 #endif

@@ -58,9 +58,17 @@ typedef struct {
     struct wl_listener destroy;
 } PrivacyCaptureSource;
 
-/* black box, or buf drawn over it */
+/* what is drawn over tree, once the scene walk has passed it */
+typedef struct {
+    struct wlr_scene_node* tree;
+    int passed;
+    pixman_region32_t region;
+} PrivacyCover;
+
+/* black box, or buf drawn over it, painted only inside clip_box */
 typedef struct {
     struct wlr_box buffer_box;
+    struct wlr_box clip_box;
     RenderBuffer* placeholder_buffer;
 } PrivacyMask;
 
@@ -147,19 +155,28 @@ static int privacy_black_out(struct wlr_buffer* buffer, PrivacyMask* patches, in
             return 0;
         }
         for (int i = 0; i < patch_count; i++) {
-            if (!wlr_box_intersection(&clipped_box, &patches[i].buffer_box, &buffer_box))
+            if (!wlr_box_intersection(&clipped_box, &patches[i].clip_box, &buffer_box))
                 continue;
-            if (!patches[i].placeholder_buffer)
+            if (!patches[i].placeholder_buffer) {
                 pixman_image_fill_rectangles(PIXMAN_OP_SRC, image, &black, 1,
                                              &(pixman_rectangle16_t){ clipped_box.x, clipped_box.y,
                                                                       clipped_box.width,
                                                                       clipped_box.height });
-            else
-                pixman_image_composite32(
-                    PIXMAN_OP_OVER, patches[i].placeholder_buffer->image, nullptr, image, 0, 0, 0,
-                    0, patches[i].buffer_box.x, patches[i].buffer_box.y,
-                    MIN(patches[i].buffer_box.width, patches[i].placeholder_buffer->base.width),
-                    MIN(patches[i].buffer_box.height, patches[i].placeholder_buffer->base.height));
+                continue;
+            }
+            const int width =
+                MIN(clipped_box.x + clipped_box.width,
+                    patches[i].buffer_box.x + patches[i].placeholder_buffer->base.width) -
+                clipped_box.x;
+            const int height =
+                MIN(clipped_box.y + clipped_box.height,
+                    patches[i].buffer_box.y + patches[i].placeholder_buffer->base.height) -
+                clipped_box.y;
+            if (width > 0 && height > 0)
+                pixman_image_composite32(PIXMAN_OP_OVER, patches[i].placeholder_buffer->image,
+                                         nullptr, image, clipped_box.x - patches[i].buffer_box.x,
+                                         clipped_box.y - patches[i].buffer_box.y, 0, 0,
+                                         clipped_box.x, clipped_box.y, width, height);
         }
         pixman_image_unref(image);
         wlr_buffer_end_data_ptr_access(buffer);
@@ -172,7 +189,7 @@ static int privacy_black_out(struct wlr_buffer* buffer, PrivacyMask* patches, in
     int texture_count = 0;
     struct wlr_texture* textures[MAXBOXES];
     for (int i = 0; i < patch_count; i++) {
-        if (!wlr_box_intersection(&clipped_box, &patches[i].buffer_box, &buffer_box))
+        if (!wlr_box_intersection(&clipped_box, &patches[i].clip_box, &buffer_box))
             continue;
         if (!patches[i].placeholder_buffer ||
             !(textures[texture_count] =
@@ -243,7 +260,8 @@ static void privacy_copy_frame(struct wlr_ext_image_capture_source_v1* source,
             return;
         }
         /* a toplevel source contains the surface, without its rounded border */
-        patches[0] = (PrivacyMask){ { 0, 0, frame->buffer->width, frame->buffer->height },
+        const struct wlr_box frame_box = { 0, 0, frame->buffer->width, frame->buffer->height };
+        patches[0] = (PrivacyMask){ frame_box, frame_box,
                                     privacy_draw_placeholder(shield->client, frame->buffer->width,
                                                              frame->buffer->height, 0) };
         if (!privacy_black_out(frame->buffer, patches, 1))
@@ -332,6 +350,8 @@ void privacy_after_commit(Monitor* monitor)
                 patches[i] = privacy_masks[i];
                 patches[i].buffer_box.x -= capture_frame->buffer_box.x;
                 patches[i].buffer_box.y -= capture_frame->buffer_box.y;
+                patches[i].clip_box.x -= capture_frame->buffer_box.x;
+                patches[i].clip_box.y -= capture_frame->buffer_box.y;
             }
             if (staging &&
                 (privacy_black_out(staging, patches, privacy_mask_count) || privacy_wipe(staging)))
@@ -408,11 +428,14 @@ void privacy_handle_new_capture_session(struct wl_listener*, void* data)
 void privacy_damage(void)
 {
     Monitor* monitor;
+    WindowClient* client;
 
     wl_list_for_each(monitor, &monitors, link) {
         wlr_damage_ring_add_whole(&monitor->scene_output->damage_ring);
         wlr_output_schedule_frame(monitor->wlr_output);
     }
+    wl_list_for_each(client, &clients, link)
+        toplevel_capture_update(client);
 }
 
 void privacy_finish(void)
@@ -579,15 +602,59 @@ static int privacy_drag_private(void)
     return 0;
 }
 
-/* a tree outside the clients, in buffer pixels */
-static int privacy_tree_box(Monitor* monitor, struct wlr_scene_tree* tree, struct wlr_box* out_box)
+/* a tree outside the clients */
+static int privacy_tree_box(struct wlr_scene_tree* tree, struct wlr_box* box)
 {
-    struct wlr_box box = {};
-
-    if (!wlr_scene_node_coords(&tree->node, &box.x, &box.y))
+    *box = (struct wlr_box){};
+    if (!wlr_scene_node_coords(&tree->node, &box->x, &box->y))
         return 0;
-    wlr_scene_node_for_each_buffer(&tree->node, privacy_extend_box, &box);
-    return box.width > 0 && box.height > 0 && privacy_to_buffer(monitor, box, out_box);
+    wlr_scene_node_for_each_buffer(&tree->node, privacy_extend_box, box);
+    return box->width > 0 && box->height > 0;
+}
+
+/* box as a mask of its own, 0 when it is off m */
+static int privacy_add_box(Monitor* monitor,
+                           struct wlr_box box,
+                           RenderBuffer* buf,
+                           PrivacyMask* mask)
+{
+    const int placed = privacy_to_buffer(monitor, box, &mask->buffer_box);
+
+    mask->clip_box = mask->buffer_box;
+    mask->placeholder_buffer = placed == 1 ? buf : nullptr;
+    return placed != 0;
+}
+
+/* opaque buffers drawn after tree, nothing of it shows through them */
+static void privacy_cover(struct wlr_scene_buffer* scene_buffer, int x, int y, void* data)
+{
+    PrivacyCover* cover = data;
+    struct wlr_scene_node* node = &scene_buffer->node;
+    pixman_region32_t opaque;
+
+    while (node && node != cover->tree)
+        node = node->parent ? &node->parent->node : nullptr;
+    if (node) {
+        cover->passed = 1;
+        return;
+    }
+    if (!cover->passed || !scene_buffer->buffer || scene_buffer->opacity != 1)
+        return;
+    const int width =
+        scene_buffer->dst_width ? scene_buffer->dst_width : scene_buffer->buffer->width;
+    const int height =
+        scene_buffer->dst_height ? scene_buffer->dst_height : scene_buffer->buffer->height;
+    if (wlr_buffer_is_opaque(scene_buffer->buffer)) {
+        pixman_region32_union_rect(&cover->region, &cover->region, x, y, (unsigned int)width,
+                                   (unsigned int)height);
+        return;
+    }
+    pixman_region32_init(&opaque);
+    pixman_region32_intersect_rect(&opaque, &scene_buffer->opaque_region, 0, 0, (unsigned int)width,
+                                   (unsigned int)height);
+    pixman_region32_translate(&opaque, x, y);
+    pixman_region32_union(&cover->region, &cover->region, &opaque);
+    pixman_region32_fini(&opaque);
 }
 
 /* areas of m hidden from screen sharing, in buffer pixels */
@@ -596,7 +663,9 @@ static int privacy_private_boxes(Monitor* monitor, PrivacyMask* masks)
     struct wlr_box boxes[3];
     RenderBuffer* shared_buffers[3];
     WindowClient* client;
+    pixman_region32_t piece;
     int patch_count = 0;
+    int overflow = 0;
 
     wl_list_for_each(client, &clients, link) {
         if (!client->is_private || !client->scene->node.enabled)
@@ -623,32 +692,56 @@ static int privacy_private_boxes(Monitor* monitor, PrivacyMask* masks)
                     ? share_buffer
                     : nullptr;
         }
-        for (int i = 0; i < box_count; i++) {
-            if (patch_count == MAXBOXES)
-                goto full;
-            switch (privacy_to_buffer(monitor, boxes[i], &masks[patch_count].buffer_box)) {
-                case 1:
-                    /* popups can make the box any size, past the screen it stays black */
-                    if (!i && client->scene_surface->node.enabled &&
-                        masks[patch_count].buffer_box.width <=
-                            (int)ceilf((float)screen_geometry.width * monitor->wlr_output->scale) &&
-                        masks[patch_count].buffer_box.height <=
-                            (int)ceilf((float)screen_geometry.height * monitor->wlr_output->scale))
-                        /* rounded like the window, unless popups made it larger */
-                        shared_buffers[i] = privacy_draw_placeholder(
-                            client, masks[patch_count].buffer_box.width,
-                            masks[patch_count].buffer_box.height,
-                            wlr_box_equal(&boxes[0], &client->geometry)
-                                ? (int)roundf((float)corner_client_radius(client) *
-                                              monitor->wlr_output->scale)
-                                : 0);
-                    masks[patch_count++].placeholder_buffer = shared_buffers[i];
+        /* a window above it is not private, only what still shows is masked */
+        PrivacyCover cover = { &client->scene->node, 0, {} };
+        pixman_region32_init(&cover.region);
+        pixman_region32_init(&piece);
+        wlr_scene_node_for_each_buffer(&scene->tree.node, privacy_cover, &cover);
+        for (int i = 0; i < box_count && !overflow; i++) {
+            struct wlr_box buffer_box;
+            const int placed = privacy_to_buffer(monitor, boxes[i], &buffer_box);
+            pixman_region32_fini(&piece);
+            pixman_region32_init_rect(&piece, boxes[i].x, boxes[i].y, (unsigned int)boxes[i].width,
+                                      (unsigned int)boxes[i].height);
+            pixman_region32_subtract(&piece, &piece, &cover.region);
+            if (!placed || !pixman_region32_not_empty(&piece))
+                continue;
+            /* popups can make the box any size, past the screen it stays black */
+            if (placed == 1 && !i && client->scene_surface->node.enabled &&
+                buffer_box.width <=
+                    (int)ceilf((float)screen_geometry.width * monitor->wlr_output->scale) &&
+                buffer_box.height <=
+                    (int)ceilf((float)screen_geometry.height * monitor->wlr_output->scale))
+                /* rounded like the window, unless popups made it larger */
+                shared_buffers[i] =
+                    privacy_draw_placeholder(client, buffer_box.width, buffer_box.height,
+                                             wlr_box_equal(&boxes[0], &client->geometry)
+                                                 ? (int)roundf((float)corner_client_radius(client) *
+                                                               monitor->wlr_output->scale)
+                                                 : 0);
+            int rect_count;
+            const pixman_box32_t* rects = pixman_region32_rectangles(&piece, &rect_count);
+            for (int j = 0; j < rect_count; j++) {
+                if (patch_count == MAXBOXES) {
+                    overflow = 1;
                     break;
-                case -1:
-                    masks[patch_count++].placeholder_buffer = nullptr;
-                    break;
+                }
+                const struct wlr_box rect = { rects[j].x1, rects[j].y1, rects[j].x2 - rects[j].x1,
+                                              rects[j].y2 - rects[j].y1 };
+                PrivacyMask* mask = &masks[patch_count];
+                if (!privacy_add_box(monitor, rect, nullptr, mask))
+                    continue;
+                if (placed == 1) {
+                    mask->buffer_box = buffer_box;
+                    mask->placeholder_buffer = shared_buffers[i];
+                }
+                patch_count++;
             }
         }
+        pixman_region32_fini(&piece);
+        pixman_region32_fini(&cover.region);
+        if (overflow)
+            goto full;
     }
     /* menus and tooltips of a private X11 app are not in clients */
     wl_list_for_each(client, &unmanaged_clients, unmanaged_link) {
@@ -658,8 +751,8 @@ static int privacy_private_boxes(Monitor* monitor, PrivacyMask* masks)
             goto full;
         boxes[0] = client->geometry;
         wlr_scene_node_for_each_buffer(&client->scene->node, privacy_extend_box, &boxes[0]);
-        if (privacy_to_buffer(monitor, boxes[0], &masks[patch_count].buffer_box))
-            masks[patch_count++].placeholder_buffer = nullptr;
+        if (privacy_add_box(monitor, boxes[0], nullptr, &masks[patch_count]))
+            patch_count++;
     }
 
     /* the input method popup and the drag icon are not in the client tree */
@@ -673,8 +766,9 @@ static int privacy_private_boxes(Monitor* monitor, PrivacyMask* masks)
     for (int i = 0; i < tree_count; i++) {
         if (patch_count == MAXBOXES)
             goto full;
-        if (privacy_tree_box(monitor, trees[i], &masks[patch_count].buffer_box))
-            masks[patch_count++].placeholder_buffer = nullptr;
+        if (privacy_tree_box(trees[i], &boxes[0]) &&
+            privacy_add_box(monitor, boxes[0], nullptr, &masks[patch_count]))
+            patch_count++;
     }
 
     RenderBuffer* share_buffer = monitor->capture_buffer_pool[0];
@@ -691,20 +785,15 @@ static int privacy_private_boxes(Monitor* monitor, PrivacyMask* masks)
                                      monitor->bar_scene_buffer->node.y,
                                      (int)ceil(monitor->capture_width * scale),
                                      monitor->bar_metrics.logical_height };
-        switch (privacy_to_buffer(monitor, boxes[0], &masks[patch_count].buffer_box)) {
-            case 1:
-                masks[patch_count++].placeholder_buffer = share_buffer;
-                break;
-            case -1:
-                masks[patch_count++].placeholder_buffer = nullptr;
-                break;
-        }
+        if (privacy_add_box(monitor, boxes[0], share_buffer, &masks[patch_count]))
+            patch_count++;
     }
     return patch_count;
 
 full:
-    masks[0] =
-        (PrivacyMask){ { 0, 0, monitor->wlr_output->width, monitor->wlr_output->height }, nullptr };
+    const struct wlr_box output_box = { 0, 0, monitor->wlr_output->width,
+                                        monitor->wlr_output->height };
+    masks[0] = (PrivacyMask){ output_box, output_box, nullptr };
     return 1;
 }
 

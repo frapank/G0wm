@@ -345,6 +345,8 @@ void client_handle_destroy(struct wl_listener* listener, void*)
         wl_list_remove(&client->dissociate.link);
         wl_list_remove(&client->set_hints.link);
         wl_list_remove(&client->minimize.link);
+        wl_list_remove(&client->set_override_redirect.link);
+        wl_list_remove(&client->set_geometry.link);
     } else
 #endif
     {
@@ -499,6 +501,10 @@ void client_handle_map(struct wl_listener* listener, void*)
     WindowClient* parent = nullptr;
     WindowClient* client = wl_container_of(listener, client, map);
 
+#ifdef XWAYLAND
+    if (client_is_x11(client))
+        client->unmanaged = client->surface.xwayland->override_redirect;
+#endif
     /* Create scene tree for this client and its border */
     client->scene = client_surface(client)->data = wlr_scene_tree_create(layers[SCENE_LAYER_TILED]);
     /* Enabled later by a call to layout_arrange() */
@@ -513,9 +519,11 @@ void client_handle_map(struct wl_listener* listener, void*)
 
     /* Handle unmanaged clients first so we can return prior create borders */
     if (client_is_unmanaged(client)) {
+        /* it may have been mapped managed before, with a border */
+        client->border_width = 0;
         wl_list_insert(&unmanaged_clients, &client->unmanaged_link);
-        /* Unmanaged clients always are floating */
-        wlr_scene_node_reparent(&client->scene->node, layers[SCENE_LAYER_FLOATING]);
+        /* above every managed window, fullscreen ones too */
+        wlr_scene_node_reparent(&client->scene->node, layers[SCENE_LAYER_UNMANAGED]);
         wlr_scene_node_set_position(&client->scene->node, client->geometry.x, client->geometry.y);
         client_set_size(client, client->geometry.width, client->geometry.height);
         if (client_wants_focus(client)) {
@@ -580,7 +588,7 @@ void client_handle_map(struct wl_listener* listener, void*)
      * we always consider floating, clients that have parent and thus
      * we set the same tags and monitor as its parent.
      * If there is no parent, apply rules */
-    if ((parent = client_get_parent(client))) {
+    if ((parent = client_get_parent(client)) && parent->monitor) {
         client->is_floating = 1;
         if (parent->is_private)
             client->is_private = client->private_explicit = 1;
@@ -741,6 +749,11 @@ void client_set_floating(WindowClient* client, int floating)
 {
     WindowClient* parent = client_get_parent(client);
     client->is_floating = floating;
+    if (client_is_x11(client) && client_surface(client) && client_surface(client)->mapped &&
+        !client_is_unmanaged(client))
+        client_set_tiled(client, floating ? WLR_EDGE_NONE
+                                          : WLR_EDGE_TOP | WLR_EDGE_BOTTOM | WLR_EDGE_LEFT |
+                                                WLR_EDGE_RIGHT);
     if (!client->monitor || !client_surface(client)->mapped)
         return;
     wlr_scene_node_reparent(
@@ -883,6 +896,7 @@ void client_handle_unmap(struct wl_listener* listener, void*)
     if (client_surface(client))
         client_surface(client)->data = nullptr;
     wlr_scene_node_destroy(&client->scene->node);
+    client->scene = nullptr;
     client->title_scene_buffer = nullptr;
     client->scene_geometry = (struct wlr_box){};
     client->scene_geometry_pending = false;
@@ -900,6 +914,7 @@ void client_handle_unmap(struct wl_listener* listener, void*)
     buffer_pool_drop(client->privacy_buffer_pool, LENGTH(client->privacy_buffer_pool));
     client->title_buffer_width_px = 0;
     for (int i = 0; i < 4; i++) {
+        client->border_rects[i] = nullptr;
         client->corner_buffers[i] = nullptr;
         buffer_pool_drop(client->corner_buffer_pool[i], LENGTH(client->corner_buffer_pool[i]));
     }

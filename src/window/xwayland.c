@@ -20,6 +20,7 @@
 #include "core/settings.h"
 #include "core/util.h"
 #include "desktop/bar/bar.h"
+#include "desktop/bar/title.h"
 #include "input/pointer.h"
 #include "render/corner.h"
 #include "render/opacity.h"
@@ -35,6 +36,8 @@ static void xwayland_handle_request_configure(struct wl_listener* listener, void
 static void xwayland_handle_dissociate(struct wl_listener* listener, void*);
 static void xwayland_handle_request_minimize(struct wl_listener* listener, void* data);
 static void xwayland_handle_set_hints(struct wl_listener* listener, void*);
+static void xwayland_handle_set_override_redirect(struct wl_listener* listener, void*);
+static void xwayland_handle_set_geometry(struct wl_listener* listener, void*);
 #endif /* XWAYLAND */
 
 /* function implementations */
@@ -42,10 +45,15 @@ static void xwayland_handle_set_hints(struct wl_listener* listener, void*);
 static void xwayland_handle_request_activate(struct wl_listener* listener, void*)
 {
     WindowClient* client = wl_container_of(listener, client, activate);
+    struct wlr_surface* surface = client_surface(client);
 
-    /* Only "managed" windows can be activated */
-    if (!client_is_unmanaged(client))
-        wlr_xwayland_surface_activate(client->surface.xwayland, 1);
+    /* the X focus must follow ours, so ask for attention like xdg-activation */
+    if (client_is_unmanaged(client) || client == client_top(selected_monitor))
+        return;
+    client->is_urgent = 1;
+    bar_draw_all();
+    if (surface && surface->mapped)
+        opacity_set_border_color(client, COLOR_SCHEME_BORDER_URGENT);
 }
 
 static void xwayland_handle_associate(struct wl_listener* listener, void*)
@@ -91,14 +99,21 @@ static void xwayland_handle_request_configure(struct wl_listener* listener, void
     }
 
     if (client->is_floating && client != input_grab_client) {
-        client_resize(client,
-                      (struct wlr_box){ .x = event->x - client->border_width,
-                                        .y = event->y - client->border_width,
-                                        .width = event->width + client->border_width * 2,
-                                        .height = event->height + client->border_width * 2 },
-                      0);
+        const int title_height = bar_title_height(client);
+        client_resize(
+            client,
+            (struct wlr_box){ .x = event->x - client->border_width,
+                              .y = event->y - client->border_width - title_height,
+                              .width = event->width + client->border_width * 2,
+                              .height = event->height + client->border_width * 2 + title_height },
+            0);
     } else {
         layout_arrange(client->monitor);
+        /* a request left alone still gets an answer, ICCCM 4.1.5 */
+        if (!VISIBLEON(client, client->monitor) || client == input_grab_client)
+            wlr_xwayland_surface_configure(
+                client->surface.xwayland, client->surface.xwayland->x, client->surface.xwayland->y,
+                client->surface.xwayland->width, client->surface.xwayland->height);
     }
 }
 
@@ -110,6 +125,7 @@ void xwayland_handle_new_surface(struct wl_listener*, void* data)
     WindowClient* client = xsurface->data = util_calloc(1, sizeof(*client));
     client->surface.xwayland = xsurface;
     client->type = SURFACE_TYPE_X11;
+    client->unmanaged = xsurface->override_redirect;
     client->border_width = client_is_unmanaged(client) ? 0 : corner_border_width();
     client->opacity = client->unfocused_opacity = settings->opacity.unfocus;
     client->focused_opacity = settings->opacity.focus;
@@ -128,6 +144,35 @@ void xwayland_handle_new_surface(struct wl_listener*, void* data)
     LISTEN(&xsurface->events.request_minimize, &client->minimize, xwayland_handle_request_minimize);
     LISTEN(&xsurface->events.set_title, &client->set_title, client_handle_set_title);
     LISTEN(&xsurface->events.set_class, &client->set_app_id, client_handle_set_app_id);
+    LISTEN(&xsurface->events.set_override_redirect, &client->set_override_redirect,
+           xwayland_handle_set_override_redirect);
+    LISTEN(&xsurface->events.set_geometry, &client->set_geometry, xwayland_handle_set_geometry);
+}
+
+static void xwayland_handle_set_override_redirect(struct wl_listener* listener, void*)
+{
+    WindowClient* client = wl_container_of(listener, client, set_override_redirect);
+    struct wlr_surface* surface = client_surface(client);
+
+    if (!surface || !surface->mapped) {
+        client->unmanaged = client->surface.xwayland->override_redirect;
+        return;
+    }
+    /* lists, layer and border follow the type it was mapped with */
+    client_handle_unmap(&client->unmap, nullptr);
+    client_handle_map(&client->map, nullptr);
+}
+
+static void xwayland_handle_set_geometry(struct wl_listener* listener, void*)
+{
+    WindowClient* client = wl_container_of(listener, client, set_geometry);
+    struct wlr_surface* surface = client_surface(client);
+
+    /* override-redirect windows move themselves, no request reaches us */
+    if (!client_is_unmanaged(client) || !surface || !surface->mapped)
+        return;
+    client_get_geometry(client, &client->geometry);
+    wlr_scene_node_set_position(&client->scene->node, client->geometry.x, client->geometry.y);
 }
 
 static void xwayland_handle_dissociate(struct wl_listener* listener, void*)
@@ -154,14 +199,16 @@ static void xwayland_handle_set_hints(struct wl_listener* listener, void*)
 {
     WindowClient* client = wl_container_of(listener, client, set_hints);
     struct wlr_surface* surface = client_surface(client);
-    if (client == client_top(selected_monitor) || !client->surface.xwayland->hints)
+    if (client_is_unmanaged(client) || client == client_top(selected_monitor) ||
+        !client->surface.xwayland->hints)
         return;
 
     client->is_urgent = xcb_icccm_wm_hints_get_urgency(client->surface.xwayland->hints);
     bar_draw_all();
 
-    if (client->is_urgent && surface && surface->mapped)
-        opacity_set_border_color(client, COLOR_SCHEME_BORDER_URGENT);
+    if (surface && surface->mapped)
+        opacity_set_border_color(client, client->is_urgent ? COLOR_SCHEME_BORDER_URGENT
+                                                           : COLOR_SCHEME_BORDER);
 }
 
 void xwayland_handle_ready(struct wl_listener*, void*)

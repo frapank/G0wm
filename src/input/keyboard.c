@@ -293,6 +293,21 @@ static void input_handle_key(struct wl_listener* listener, void* data)
         return;
     }
 
+    /* under the lock only the VT switch, the way out when the locker fails */
+    if (lock_active && event->state == WL_KEYBOARD_KEY_STATE_PRESSED) {
+        for (int i = 0; i < keysym_count && !handled; i++) {
+            for (size_t j = 0; !handled && j < settings->bindings.key_binding_count; j++) {
+                const KeyBinding* binding = &settings->bindings.key_bindings[j];
+                if (binding->callback == change_virtual_console &&
+                    CLEANMASK(mods) == CLEANMASK(binding->modifiers) &&
+                    xkb_keysym_to_lower(keysyms[i]) == xkb_keysym_to_lower(binding->keysym)) {
+                    binding->callback(&binding->argument);
+                    handled = 1;
+                }
+            }
+        }
+    }
+
     /* On _press_ if there is no active screen locker,
      * attempt to process a compositor keybinding. */
     if (!lock_active && event->state == WL_KEYBOARD_KEY_STATE_PRESSED) {

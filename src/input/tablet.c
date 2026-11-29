@@ -632,6 +632,8 @@ void tablet_handle_touch_down(struct wl_listener*, void* data)
         tablet_touch_points[event->touch_id & 15].surface_layout_x = layout_x - surface_x;
         tablet_touch_points[event->touch_id & 15].surface_layout_y = layout_y - surface_y;
         selected_monitor = monitor_at(layout_x, layout_y);
+        if (lock_active && selected_monitor && selected_monitor->lock_surface)
+            lock_focus(selected_monitor->lock_surface->surface);
         if (!lock_active && client && (!client_is_unmanaged(client) || client_wants_focus(client)))
             client_pick(client);
         return;

@@ -232,6 +232,9 @@ void input_handle_button(struct wl_listener*, void* data)
             Monitor* pointer_monitor = monitor_at(cursor->x, cursor->y);
             if (lock_active) {
                 selected_monitor = pointer_monitor;
+                /* a click brings back a keyboard lost under the lock */
+                if (pointer_monitor && pointer_monitor->lock_surface)
+                    lock_focus(pointer_monitor->lock_surface->surface);
                 break;
             }
 
