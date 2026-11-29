@@ -109,6 +109,11 @@ static void xwayland_handle_request_configure(struct wl_listener* listener, void
             0);
     } else {
         layout_arrange(client->monitor);
+        /* a request left alone still gets an answer, ICCCM 4.1.5 */
+        if (!VISIBLEON(client, client->monitor) || client == input_grab_client)
+            wlr_xwayland_surface_configure(
+                client->surface.xwayland, client->surface.xwayland->x, client->surface.xwayland->y,
+                client->surface.xwayland->width, client->surface.xwayland->height);
     }
 }
 
