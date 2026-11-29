@@ -152,8 +152,7 @@ static void monitor_handle_destroy(struct wl_listener* listener, void*)
             wlr_layer_surface_v1_destroy(layer_surface->layer_surface);
     }
 
-    for (size_t i = 0; i < LENGTH(monitor->bar_buffer_pool); i++)
-        wlr_buffer_drop(&monitor->bar_buffer_pool[i]->base);
+    buffer_pool_drop(monitor->bar_buffer_pool, LENGTH(monitor->bar_buffer_pool));
     buffer_pool_drop(monitor->capture_buffer_pool, LENGTH(monitor->capture_buffer_pool));
 #ifdef INTEGRATED_BACKGROUND
     buffer_pool_drop(monitor->wallpaper_buffer_pool, LENGTH(monitor->wallpaper_buffer_pool));
