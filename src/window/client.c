@@ -749,6 +749,11 @@ void client_set_floating(WindowClient* client, int floating)
 {
     WindowClient* parent = client_get_parent(client);
     client->is_floating = floating;
+    if (client_is_x11(client) && client_surface(client) && client_surface(client)->mapped &&
+        !client_is_unmanaged(client))
+        client_set_tiled(client, floating ? WLR_EDGE_NONE
+                                          : WLR_EDGE_TOP | WLR_EDGE_BOTTOM | WLR_EDGE_LEFT |
+                                                WLR_EDGE_RIGHT);
     if (!client->monitor || !client_surface(client)->mapped)
         return;
     wlr_scene_node_reparent(
