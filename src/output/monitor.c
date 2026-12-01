@@ -37,6 +37,7 @@
 #include "desktop/systray/tray.h"
 #include "input/pointer.h"
 #include "input/tablet.h"
+#include "output/fifo.h"
 #include "output/lock.h"
 #include "output/magnifier.h"
 #include "output/monitor.h"
@@ -745,6 +746,7 @@ skip:
     /* Let clients know a frame has been rendered */
     clock_gettime(CLOCK_MONOTONIC, &now);
     wlr_scene_output_send_frame_done(monitor->scene_output, &now);
+    fifo_after_frame(monitor);
 
     /* a client held back by client_handle_map() still needs frame callbacks */
     wl_list_for_each(client, &clients, link)
