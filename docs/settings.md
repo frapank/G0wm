@@ -420,6 +420,7 @@ input {
 | `bypass_surface_visibility` | `false` | A hidden fullscreen window can still keep the screen awake. |
 | `allow_tearing` | `true` | Allow tearing for the fullscreen windows that ask for it. |
 | `auto_vrr` | `true` | Variable refresh rate for fullscreen games and videos. |
+| `hidden_fps` | `30` | Frame rate of a game that waits for vsync while it is hidden, for example on another tag, so that it keeps running. Between 1 and 1000. |
 
 ---
 
