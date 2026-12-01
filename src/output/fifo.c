@@ -16,12 +16,11 @@
 #include <wlr/util/log.h>
 
 #include "core/g0wm.h"
+#include "core/settings.h"
 #include "core/util.h"
 #include "fifo-v1-protocol.h"
 #include "output/fifo.h"
 #include "output/monitor.h"
-
-constexpr int FIFO_HIDDEN_FPS = 30;
 
 typedef struct {
     bool set_barrier;
@@ -290,7 +289,7 @@ static void fifo_handle_set_barrier(struct wl_client*, struct wl_resource* resou
 }
 
 /* the barrier goes down after the next frame of the monitor showing the
- * surface, or at FIFO_HIDDEN_FPS when none comes. Never before two frames of the
+ * surface, or at hidden_fps when none comes. Never before two frames of the
  * last such monitor, so a late frame is not taken for a hidden window */
 static void fifo_handle_synced_commit(struct wlr_surface_synced* synced)
 {
@@ -302,7 +301,8 @@ static void fifo_handle_synced_commit(struct wlr_surface_synced* synced)
     if (fifo->barrier)
         return;
     fifo->barrier = true;
-    fifo->deadline = fifo_now() + (uint64_t)MAX(1000 / FIFO_HIDDEN_FPS, 2 * fifo->frame_ms);
+    fifo->deadline =
+        fifo_now() + (uint64_t)MAX(1000 / settings->misc.hidden_frame_rate, 2 * fifo->frame_ms);
     fifo_schedule();
 }
 

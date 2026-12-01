@@ -254,6 +254,8 @@ misc {
 	allow_tearing true
 	# VRR for fullscreen games and videos
 	auto_vrr true
+	# frame rate of a hidden game that waits for vsync
+	hidden_fps 30
 }
 
 # layout: symbol, then tile or tabbed

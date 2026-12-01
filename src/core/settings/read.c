@@ -705,6 +705,8 @@ static void settings_apply_misc(LoadedSettings* loaded, const struct scfg_block*
         settings_get_bool(block, "allow_tearing", loaded->values.misc.allow_tearing);
     loaded->values.misc.auto_vrr =
         settings_get_bool(block, "auto_vrr", loaded->values.misc.auto_vrr);
+    loaded->values.misc.hidden_frame_rate = (int)settings_get_bounded(
+        block, "hidden_fps", 1, 1000, loaded->values.misc.hidden_frame_rate);
 }
 
 /* none keeps the defaults: a monitor needs a layout */
