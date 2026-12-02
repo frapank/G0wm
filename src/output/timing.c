@@ -12,6 +12,7 @@
 #include <wayland-server-core.h>
 #include <wlr/types/wlr_compositor.h>
 #include <wlr/types/wlr_output.h>
+#include <wlr/types/wlr_scene.h>
 #include <wlr/util/addon.h>
 #include <wlr/util/log.h>
 
@@ -41,12 +42,20 @@ typedef struct {
     struct wl_list link;
     bool has_timestamp;
     uint64_t timestamp;
+    bool shown;
     struct wl_listener client_commit;
 } CommitTimer;
+
+/* a surface looked up in the scene */
+typedef struct {
+    struct wlr_surface* surface;
+    Monitor* monitor;
+} TimingSearch;
 
 /* function declarations */
 static void timing_bind(struct wl_client* client, void*, uint32_t version, uint32_t id);
 static CommitTimer* timing_create(struct wlr_surface* surface);
+static void timing_find_monitor(struct wlr_scene_buffer* buffer, int, int, void* data);
 static CommitTimer* timing_from_resource(struct wl_resource* resource);
 static void timing_handle_addon_destroy(struct wlr_addon* addon);
 static void timing_handle_client_commit(struct wl_listener* listener, void*);
@@ -62,6 +71,7 @@ static void timing_handle_set_timestamp(struct wl_client*,
                                         uint32_t sec_lo,
                                         uint32_t nsec);
 static int timing_handle_timer(int fd, uint32_t, void*);
+static void timing_mark_shown(struct wlr_scene_buffer* buffer, int, int, void* data);
 static Monitor* timing_monitor(struct wlr_surface* surface);
 static uint64_t timing_next_vblank(const Monitor* monitor, uint64_t after);
 static uint64_t timing_now(void);
@@ -95,13 +105,21 @@ void timing_before_frame(Monitor* monitor)
     /* with no steady pace a frame is shown as soon as it is drawn */
     const uint64_t shown = vblank ? vblank : now;
     bool released = false;
+    bool held = false;
     CommitTimer* timer;
     TimedCommit* commit;
     TimedCommit* next;
 
+    wl_list_for_each(timer, &timing_timers, link)
+        held |= !wl_list_empty(&timer->commits);
+    if (!held)
+        return;
+    /* marked first, a commit let through can change the scene */
+    wlr_scene_output_for_each_buffer(monitor->scene_output, timing_mark_shown, monitor);
     wl_list_for_each(timer, &timing_timers, link) {
-        if (wl_list_empty(&timer->commits) || timing_monitor(timer->surface) != monitor)
+        if (!timer->shown)
             continue;
+        timer->shown = false;
         wl_list_for_each_safe(commit, next, &timer->commits, link) {
             if (commit->target <= shown) {
                 timing_release(commit, timer->surface);
@@ -135,6 +153,21 @@ static CommitTimer* timing_create(struct wlr_surface* surface)
     wlr_addon_init(&timer->addon, &surface->addons, nullptr, &timing_addon_impl);
     LISTEN(&surface->events.client_commit, &timer->client_commit, timing_handle_client_commit);
     return timer;
+}
+
+static void timing_find_monitor(struct wlr_scene_buffer* buffer, int, int, void* data)
+{
+    TimingSearch* search = data;
+    struct wlr_scene_surface* scene_surface;
+    Monitor* monitor;
+
+    if (search->monitor || !buffer->primary_output ||
+        !(scene_surface = wlr_scene_surface_try_from_buffer(buffer)) ||
+        scene_surface->surface != search->surface)
+        return;
+    wl_list_for_each(monitor, &monitors, link)
+        if (monitor->scene_output == buffer->primary_output)
+            search->monitor = monitor;
 }
 
 void timing_finish(void)
@@ -297,6 +330,20 @@ static int timing_handle_timer(int fd, uint32_t, void*)
     return 0;
 }
 
+static void timing_mark_shown(struct wlr_scene_buffer* buffer, int, int, void* data)
+{
+    Monitor* monitor = data;
+    struct wlr_scene_surface* scene_surface;
+    struct wlr_addon* addon;
+
+    if (buffer->primary_output != monitor->scene_output ||
+        !(scene_surface = wlr_scene_surface_try_from_buffer(buffer)) ||
+        !(addon = wlr_addon_find(&scene_surface->surface->addons, nullptr, &timing_addon_impl)))
+        return;
+    CommitTimer* timer = wl_container_of(addon, timer, addon);
+    timer->shown = true;
+}
+
 void timing_init(struct wl_display* display)
 {
     wl_list_init(&timing_timers);
@@ -307,22 +354,14 @@ void timing_init(struct wl_display* display)
         wlr_log(WLR_ERROR, "commit-timing-v1 is not available");
 }
 
-/* the monitor that paces the surface, like for frame callbacks the fastest
- * one it is on */
+/* the monitor that shows the surface the most, as for fifo. nullptr when it
+ * is hidden, its commits then wait for the clock and wake no monitor */
 static Monitor* timing_monitor(struct wlr_surface* surface)
 {
-    Monitor* paced = nullptr;
-    struct wlr_surface_output* surface_output;
-    Monitor* monitor;
+    TimingSearch search = { .surface = surface };
 
-    wl_list_for_each(surface_output, &surface->current_outputs, link) {
-        wl_list_for_each(monitor, &monitors, link) {
-            if (monitor->wlr_output == surface_output->output &&
-                (!paced || monitor->wlr_output->refresh > paced->wlr_output->refresh))
-                paced = monitor;
-        }
-    }
-    return paced;
+    wlr_scene_node_for_each_buffer(&scene->tree.node, timing_find_monitor, &search);
+    return search.monitor;
 }
 
 /* the first vblank after the time, 0 when the monitor keeps no steady pace */
