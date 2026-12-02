@@ -60,6 +60,7 @@ struct Monitor {
 #endif
     struct wlr_scene_rect* fullscreen_background; /* See monitor_handle_new_output() for info */
     struct wl_listener frame;
+    struct wl_listener present;
     struct wl_listener destroy;
     struct wl_listener request_state;
     struct wl_listener destroy_lock_surface;
@@ -113,6 +114,8 @@ struct Monitor {
     int wallpaper_width_px, wallpaper_height_px; /* cached wallpaper dimensions */
 #endif
     int horizontal_padding;
+    uint64_t last_vblank_ns;
+    uint64_t vblank_period_ns;
 };
 
 void monitor_arrange_layers(Monitor* monitor);

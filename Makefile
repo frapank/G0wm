@@ -63,15 +63,16 @@ endif
 
 ENUM_PROTOCOLS = cursor-shape-v1 ext-image-copy-capture-v1 \
 	pointer-constraints-unstable-v1 wlr-layer-shell-unstable-v1
-SERVER_PROTOCOLS = fifo-v1 wlr-output-power-management-unstable-v1 xdg-shell
+SERVER_PROTOCOLS = commit-timing-v1 fifo-v1 wlr-output-power-management-unstable-v1 xdg-shell
 # Built in, wlroots does not export their interfaces.
-CODE_PROTOCOLS = fifo-v1
+CODE_PROTOCOLS = commit-timing-v1 fifo-v1
 OBJECTS += $(CODE_PROTOCOLS:%=$(GENDIR)/%-protocol.o)
 PROTOCOL_HEADERS = $(patsubst %,$(GENDIR)/%-protocol.h,$(ENUM_PROTOCOLS) $(SERVER_PROTOCOLS))
 
 # Look in protocols/ first.
 vpath %.xml protocols \
 	$(WAYLAND_PROTOCOLS)/stable/xdg-shell \
+	$(WAYLAND_PROTOCOLS)/staging/commit-timing \
 	$(WAYLAND_PROTOCOLS)/staging/cursor-shape \
 	$(WAYLAND_PROTOCOLS)/staging/ext-image-copy-capture \
 	$(WAYLAND_PROTOCOLS)/staging/fifo \
