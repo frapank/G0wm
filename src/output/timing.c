@@ -197,7 +197,8 @@ static void timing_handle_client_commit(struct wl_listener* listener, void*)
     const uint64_t vblank = monitor ? timing_next_vblank(monitor, commit->target - 1) : 0;
     if (vblank)
         commit->deadline =
-            MIN(commit->target, vblank - monitor->vblank_period_ns + TIMING_WAKE_SLACK);
+            MIN(commit->target, vblank - monitor->vblank_period_ns +
+                                    MIN(TIMING_WAKE_SLACK, monitor->vblank_period_ns));
     wl_list_insert(timer->commits.prev, &commit->link);
     timing_schedule();
 }
@@ -332,7 +333,11 @@ static uint64_t timing_next_vblank(const Monitor* monitor, uint64_t after)
 
     if (!period || monitor->wlr_output->adaptive_sync_status == WLR_OUTPUT_ADAPTIVE_SYNC_ENABLED)
         return 0;
-    return after < last ? last : last + ((after - last) / period + 1) * period;
+    if (after < last)
+        return last;
+    const uint64_t cycles = (after - last) / period + 1;
+    /* a time this far is waited for by the clock */
+    return cycles > (UINT64_MAX - last) / period ? 0 : last + cycles * period;
 }
 
 static uint64_t timing_now(void)
