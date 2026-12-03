@@ -24,7 +24,10 @@
 
 constexpr uint64_t TIMING_SECOND = 1'000'000'000;
 /* a monitor woken this long after a vblank is past it for sure */
-constexpr uint64_t TIMING_WAKE_SLACK = 500'000;
+constexpr uint64_t TIMING_WAKE_SLACK = 100'000;
+/* the clocks of the monitor and of the system drift apart, so vblanks are
+ * guessed only this close to the last one seen */
+constexpr uint64_t TIMING_GRID_SPAN = 500'000'000;
 
 /* a commit held back until its time */
 typedef struct {
@@ -364,7 +367,9 @@ static Monitor* timing_monitor(struct wlr_surface* surface)
     return search.monitor;
 }
 
-/* the first vblank after the time, 0 when the monitor keeps no steady pace */
+/* the vblank a frame latched at the time shows at, 0 when the monitor keeps
+ * no steady pace. A vblank is stamped when its frame starts to show, after
+ * the flip event, so the one stamped last is flipped already */
 static uint64_t timing_next_vblank(const Monitor* monitor, uint64_t after)
 {
     const uint64_t period = monitor->vblank_period_ns;
@@ -373,10 +378,10 @@ static uint64_t timing_next_vblank(const Monitor* monitor, uint64_t after)
     if (!period || monitor->wlr_output->adaptive_sync_status == WLR_OUTPUT_ADAPTIVE_SYNC_ENABLED)
         return 0;
     if (after < last)
-        return last;
-    const uint64_t cycles = (after - last) / period + 1;
-    /* a time this far is waited for by the clock */
-    return cycles > (UINT64_MAX - last) / period ? 0 : last + cycles * period;
+        return last + period;
+    if (after - last > TIMING_GRID_SPAN)
+        return 0;
+    return last + ((after - last) / period + 1) * period;
 }
 
 static uint64_t timing_now(void)
