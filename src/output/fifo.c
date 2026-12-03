@@ -378,6 +378,9 @@ static void fifo_schedule(void)
     uint64_t first = UINT64_MAX;
     Fifo* fifo;
 
+    /* gone after fifo_finish() */
+    if (!fifo_timer)
+        return;
     wl_list_for_each(fifo, &fifo_surfaces, link)
         if (fifo->barrier)
             first = MIN(first, fifo->deadline);
