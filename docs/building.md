@@ -2,9 +2,9 @@
 
 You need Bash, GNU make, pkg-config and a C23 compiler (GCC 14+ or Clang 18+).
 The libraries are wlroots 0.20 with the libinput backend, wayland,
-wayland-protocols, libinput, xkbcommon, pixman, fcft, libdbus, gdk-pixbuf and
-[libscfg](https://git.sr.ht/~emersion/scfg). On distros that split them up,
-you need the development packages too.
+wayland-protocols 1.38 or newer, libinput, xkbcommon, pixman, fcft, libdbus,
+gdk-pixbuf and [libscfg](https://git.sr.ht/~emersion/scfg). On distros that
+split them up, you need the development packages too.
 
 For X11 apps you also need libxcb, xcb-icccm and Xwayland. If you don't use
 those, add `--disable-xwayland` when configuring.

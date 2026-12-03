@@ -63,14 +63,19 @@ endif
 
 ENUM_PROTOCOLS = cursor-shape-v1 ext-image-copy-capture-v1 \
 	pointer-constraints-unstable-v1 wlr-layer-shell-unstable-v1
-SERVER_PROTOCOLS = wlr-output-power-management-unstable-v1 xdg-shell
+SERVER_PROTOCOLS = commit-timing-v1 fifo-v1 wlr-output-power-management-unstable-v1 xdg-shell
+# Built in, wlroots does not export their interfaces.
+CODE_PROTOCOLS = commit-timing-v1 fifo-v1
+OBJECTS += $(CODE_PROTOCOLS:%=$(GENDIR)/%-protocol.o)
 PROTOCOL_HEADERS = $(patsubst %,$(GENDIR)/%-protocol.h,$(ENUM_PROTOCOLS) $(SERVER_PROTOCOLS))
 
 # Look in protocols/ first.
 vpath %.xml protocols \
 	$(WAYLAND_PROTOCOLS)/stable/xdg-shell \
+	$(WAYLAND_PROTOCOLS)/staging/commit-timing \
 	$(WAYLAND_PROTOCOLS)/staging/cursor-shape \
 	$(WAYLAND_PROTOCOLS)/staging/ext-image-copy-capture \
+	$(WAYLAND_PROTOCOLS)/staging/fifo \
 	$(WAYLAND_PROTOCOLS)/unstable/pointer-constraints
 
 .PHONY: all clean distclean dist install uninstall remove format format-check \
@@ -117,6 +122,15 @@ $(GENDIR)/%-protocol.h: %.xml
 	@printf '  SCAN    %s\n' '$@'
 	@mkdir -p $(@D)
 	$(Q)$(WAYLAND_SCANNER) $(SCAN_MODE) $< $@
+
+$(CODE_PROTOCOLS:%=$(GENDIR)/%-protocol.c): $(GENDIR)/%-protocol.c: %.xml
+	@printf '  SCAN    %s\n' '$@'
+	@mkdir -p $(@D)
+	$(Q)$(WAYLAND_SCANNER) private-code $< $@
+
+$(CODE_PROTOCOLS:%=$(GENDIR)/%-protocol.o): %.o: %.c config.mk
+	@printf '  CC      %s\n' '$@'
+	$(Q)$(CC) $(CPPFLAGS) $(G0WMCFLAGS) -c $< -o $@
 
 # Keep external/ out of clang-format.
 FORMAT_FILES = $(wildcard $(SRCDIR)/*/*.c $(SRCDIR)/*/*/*.c $(SRCDIR)/*/*/*.h \

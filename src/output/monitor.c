@@ -37,10 +37,12 @@
 #include "desktop/systray/tray.h"
 #include "input/pointer.h"
 #include "input/tablet.h"
+#include "output/fifo.h"
 #include "output/lock.h"
 #include "output/magnifier.h"
 #include "output/monitor.h"
 #include "output/privacy.h"
+#include "output/timing.h"
 #include "render/buffer.h"
 #include "render/opacity.h"
 #include "window/client.h"
@@ -61,6 +63,7 @@ static WindowClient* monitor_fullscreen_client(Monitor* monitor);
 static void monitor_game_mode(Monitor* monitor, struct wlr_output_state* state);
 static void monitor_apply_or_test_config(struct wlr_output_configuration_v1* config, int test);
 static void monitor_handle_frame(struct wl_listener* listener, void*);
+static void monitor_handle_present(struct wl_listener* listener, void* data);
 static void monitor_handle_request_state(struct wl_listener*, void* data);
 static void monitor_handle_layer_unmap(struct wl_listener* listener, void*);
 
@@ -174,6 +177,7 @@ static void monitor_handle_destroy(struct wl_listener* listener, void*)
 
     wl_list_remove(&monitor->destroy.link);
     wl_list_remove(&monitor->frame.link);
+    wl_list_remove(&monitor->present.link);
     wl_list_remove(&monitor->link);
     wl_list_remove(&monitor->request_state.link);
     if (monitor->lock_surface)
@@ -429,6 +433,7 @@ void monitor_handle_new_output(struct wl_listener*, void* data)
 
     /* Set up event listeners */
     LISTEN(&wlr_output->events.frame, &monitor->frame, monitor_handle_frame);
+    LISTEN(&wlr_output->events.present, &monitor->present, monitor_handle_present);
     LISTEN(&wlr_output->events.destroy, &monitor->destroy, monitor_handle_destroy);
     LISTEN(&wlr_output->events.request_state, &monitor->request_state,
            monitor_handle_request_state);
@@ -695,6 +700,7 @@ static void monitor_handle_frame(struct wl_listener* listener, void*)
     struct wlr_output_state pending;
     struct timespec now;
 
+    timing_before_frame(monitor);
     layout_commit(monitor, lock_active);
     bar_flush_title_updates(monitor);
     wlr_output_state_init(&pending);
@@ -745,6 +751,7 @@ skip:
     /* Let clients know a frame has been rendered */
     clock_gettime(CLOCK_MONOTONIC, &now);
     wlr_scene_output_send_frame_done(monitor->scene_output, &now);
+    fifo_after_frame(monitor);
 
     /* a client held back by client_handle_map() still needs frame callbacks */
     wl_list_for_each(client, &clients, link)
@@ -754,6 +761,25 @@ skip:
             wlr_surface_send_frame_done(client_surface(client), &now);
 
     wlr_output_state_finish(&pending);
+}
+
+/* where the vblanks fall, only a vsynced flip keeps a steady pace. Their
+ * stamps stop in a suspend, so when they were seen is kept by the boot clock */
+static void monitor_handle_present(struct wl_listener* listener, void* data)
+{
+    Monitor* monitor = wl_container_of(listener, monitor, present);
+    struct wlr_output_event_present* event = data;
+    struct timespec seen;
+
+    if (!event->presented)
+        return;
+    clock_gettime(CLOCK_BOOTTIME, &seen);
+    monitor->last_vblank_ns =
+        (uint64_t)event->when.tv_sec * 1'000'000'000 + (uint64_t)event->when.tv_nsec;
+    monitor->vblank_seen_ns = (uint64_t)seen.tv_sec * 1'000'000'000 + (uint64_t)seen.tv_nsec;
+    monitor->vblank_period_ns = 0;
+    if (event->flags & WLR_OUTPUT_PRESENT_VSYNC && event->refresh > 0)
+        monitor->vblank_period_ns = (uint64_t)event->refresh;
 }
 
 static void monitor_handle_request_state(struct wl_listener*, void* data)

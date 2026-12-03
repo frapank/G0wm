@@ -230,7 +230,7 @@ run_checks() {
 		[ -n "$linker" ] && probe "for the $linker linker" \
 			"$cc" -fuse-ld="$linker" -o "$tmp/t" "$tmp/t.c"
 		probe "for $pkg_config" "$pkg_config" --version
-		for p in $pkgs $wlr_pkg wayland-scanner wayland-protocols; do
+		for p in $pkgs $wlr_pkg wayland-scanner 'wayland-protocols >= 1.38'; do
 			probe "for $p" "$pkg_config" --exists "$p"
 		done
 		[ "$failed" = no ] || { missing_hint; die 'missing dependencies, see above'; }

@@ -327,6 +327,7 @@ typedef struct {
     int bypass_surface_visibility;
     int allow_tearing;
     int auto_vrr;
+    int hidden_frame_rate;
 } MiscSettings;
 
 typedef struct {

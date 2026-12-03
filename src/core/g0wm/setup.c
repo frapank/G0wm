@@ -103,9 +103,11 @@
 #include "input/tap.h"
 #include "input/textinput.h"
 #include "internal.h"
+#include "output/fifo.h"
 #include "output/lock.h"
 #include "output/monitor.h"
 #include "output/privacy.h"
+#include "output/timing.h"
 #include "render/corner.h"
 #include "window/client.h"
 #include "window/toplevel.h"
@@ -315,6 +317,8 @@ void cleanup(void)
     bar_finish();
 
     privacy_finish();
+    fifo_finish();
+    timing_finish();
     if (settings->notifications.enabled)
         notify_stop();
 
@@ -593,6 +597,8 @@ void setup(void)
     wlr_single_pixel_buffer_manager_v1_create(display);
     wlr_fractional_scale_manager_v1_create(display, 1);
     wlr_presentation_create(display, backend, 2);
+    fifo_init(display);
+    timing_init(display);
     wlr_alpha_modifier_v1_create(display);
     content_type_manager = wlr_content_type_manager_v1_create(display, 1);
     tearing_manager = wlr_tearing_control_manager_v1_create(display, 1);
