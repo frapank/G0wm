@@ -25,8 +25,8 @@
 constexpr uint64_t TIMING_SECOND = 1'000'000'000;
 /* a monitor woken this long after a vblank is past it for sure */
 constexpr uint64_t TIMING_WAKE_SLACK = 100'000;
-/* the clocks of the monitor and of the system drift apart, so vblanks are
- * guessed only this close to the last one seen */
+/* the clocks of the monitor and of the system drift apart, and a suspend
+ * moves the vblanks, so they are guessed only this close to the last one seen */
 constexpr uint64_t TIMING_GRID_SPAN = 500'000'000;
 
 /* a commit held back until its time */
@@ -77,7 +77,7 @@ static int timing_handle_timer(int fd, uint32_t, void*);
 static void timing_mark_shown(struct wlr_scene_buffer* buffer, int, int, void* data);
 static Monitor* timing_monitor(struct wlr_surface* surface);
 static uint64_t timing_next_vblank(const Monitor* monitor, uint64_t after);
-static uint64_t timing_now(void);
+static uint64_t timing_now(clockid_t clock);
 static void timing_release(TimedCommit* commit, struct wlr_surface* surface);
 static void timing_schedule(void);
 
@@ -103,7 +103,7 @@ static const struct wp_commit_timing_manager_v1_interface timing_manager_impl = 
 /* the frame monitor is about to draw takes the commits it shows on time */
 void timing_before_frame(Monitor* monitor)
 {
-    const uint64_t now = timing_now();
+    const uint64_t now = timing_now(CLOCK_MONOTONIC);
     const uint64_t vblank = timing_next_vblank(monitor, now);
     /* with no steady pace a frame is shown as soon as it is drawn */
     const uint64_t shown = vblank ? vblank : now;
@@ -216,7 +216,7 @@ static void timing_handle_addon_destroy(struct wlr_addon* addon)
 static void timing_handle_client_commit(struct wl_listener* listener, void*)
 {
     CommitTimer* timer = wl_container_of(listener, timer, client_commit);
-    const uint64_t now = timing_now();
+    const uint64_t now = timing_now(CLOCK_MONOTONIC);
 
     if (!timer->has_timestamp)
         return;
@@ -316,7 +316,7 @@ static int timing_handle_timer(int fd, uint32_t, void*)
 
     if (read(fd, &expirations, sizeof(expirations)) != sizeof(expirations))
         return 0;
-    const uint64_t now = timing_now();
+    const uint64_t now = timing_now(CLOCK_MONOTONIC);
     wl_list_for_each(timer, &timing_timers, link) {
         wl_list_for_each_safe(commit, next, &timer->commits, link) {
             if (commit->target <= now) {
@@ -375,7 +375,8 @@ static uint64_t timing_next_vblank(const Monitor* monitor, uint64_t after)
     const uint64_t period = monitor->vblank_period_ns;
     const uint64_t last = monitor->last_vblank_ns;
 
-    if (!period || monitor->wlr_output->adaptive_sync_status == WLR_OUTPUT_ADAPTIVE_SYNC_ENABLED)
+    if (!period || monitor->wlr_output->adaptive_sync_status == WLR_OUTPUT_ADAPTIVE_SYNC_ENABLED ||
+        timing_now(CLOCK_BOOTTIME) - monitor->vblank_seen_ns > TIMING_GRID_SPAN)
         return 0;
     if (after < last)
         return last + period;
@@ -384,11 +385,11 @@ static uint64_t timing_next_vblank(const Monitor* monitor, uint64_t after)
     return last + ((after - last) / period + 1) * period;
 }
 
-static uint64_t timing_now(void)
+static uint64_t timing_now(clockid_t clock)
 {
     struct timespec now;
 
-    clock_gettime(CLOCK_MONOTONIC, &now);
+    clock_gettime(clock, &now);
     return (uint64_t)now.tv_sec * TIMING_SECOND + (uint64_t)now.tv_nsec;
 }
 

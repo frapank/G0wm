@@ -115,6 +115,7 @@ struct Monitor {
 #endif
     int horizontal_padding;
     uint64_t last_vblank_ns;
+    uint64_t vblank_seen_ns;
     uint64_t vblank_period_ns;
 };
 

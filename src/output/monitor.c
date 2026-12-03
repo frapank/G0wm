@@ -763,16 +763,20 @@ skip:
     wlr_output_state_finish(&pending);
 }
 
-/* where the vblanks fall, only a vsynced flip keeps a steady pace */
+/* where the vblanks fall, only a vsynced flip keeps a steady pace. Their
+ * stamps stop in a suspend, so when they were seen is kept by the boot clock */
 static void monitor_handle_present(struct wl_listener* listener, void* data)
 {
     Monitor* monitor = wl_container_of(listener, monitor, present);
     struct wlr_output_event_present* event = data;
+    struct timespec seen;
 
     if (!event->presented)
         return;
+    clock_gettime(CLOCK_BOOTTIME, &seen);
     monitor->last_vblank_ns =
         (uint64_t)event->when.tv_sec * 1'000'000'000 + (uint64_t)event->when.tv_nsec;
+    monitor->vblank_seen_ns = (uint64_t)seen.tv_sec * 1'000'000'000 + (uint64_t)seen.tv_nsec;
     monitor->vblank_period_ns = 0;
     if (event->flags & WLR_OUTPUT_PRESENT_VSYNC && event->refresh > 0)
         monitor->vblank_period_ns = (uint64_t)event->refresh;
