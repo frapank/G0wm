@@ -349,10 +349,10 @@ static void fifo_mark_drawn(struct wlr_scene_buffer* buffer, int, int, void* dat
         return;
     Fifo* fifo = wl_container_of(addon, fifo, addon);
     /* an output with no refresh, nested or headless, runs at about 60 Hz */
-    const int32_t refresh =
-        monitor->wlr_output->refresh > 0 ? monitor->wlr_output->refresh : 60'000;
+    const uint64_t refresh =
+        monitor->wlr_output->refresh > 0 ? (uint64_t)monitor->wlr_output->refresh : 60'000;
     fifo->due = true;
-    fifo->frame_ms = (1'000'000 + refresh - 1) / refresh;
+    fifo->frame_ms = (int)((1'000'000 + refresh - 1) / refresh);
 }
 
 /* each commit asks for its own barrier */
