@@ -442,15 +442,17 @@ static void bar_draw_shared_notification(Monitor* monitor,
     }
 }
 
-/* below 0 they follow bar.padding */
-int bar_margin_x(void)
+int bar_margin_x(const Monitor* monitor)
 {
-    return settings->bar.margin_x < 0 ? (int)settings->bar.padding : settings->bar.margin_x;
+    int width, height;
+    wlr_output_effective_resolution(monitor->wlr_output, &width, &height);
+    return MIN(settings->bar.margin_x, MAX(0, (width - 1) / 2));
 }
 
-int bar_margin_y(void)
+int bar_margin_y(const Monitor* monitor)
 {
-    return settings->bar.margin_y < 0 ? (int)settings->bar.padding : settings->bar.margin_y;
+    return MIN(settings->bar.margin_y,
+               MAX(0, monitor->geometry.height - monitor->bar_metrics.logical_height));
 }
 
 int bar_section_gap(const Monitor* monitor)
@@ -801,11 +803,11 @@ static void bar_draw_contents(Monitor* monitor, bool draw_titles)
     wlr_scene_buffer_set_dest_size(monitor->bar_scene_buffer, monitor->bar_metrics.logical_width,
                                    monitor->bar_metrics.logical_height);
     wlr_scene_node_set_position(
-        &monitor->bar_scene_buffer->node, monitor->geometry.x + bar_margin_x(),
-        monitor->geometry.y + (settings->bar.top
-                                   ? bar_margin_y()
-                                   : monitor->geometry.height -
-                                         monitor->bar_metrics.logical_height - bar_margin_y()));
+        &monitor->bar_scene_buffer->node, monitor->geometry.x + bar_margin_x(monitor),
+        monitor->geometry.y +
+            (settings->bar.top ? bar_margin_y(monitor)
+                               : monitor->geometry.height - monitor->bar_metrics.logical_height -
+                                     bar_margin_y(monitor)));
     if (monitor->bar_urgent_tree) {
         wlr_scene_node_set_position(&monitor->bar_urgent_tree->node,
                                     monitor->bar_scene_buffer->node.x,
@@ -858,7 +860,8 @@ void bar_update(Monitor* monitor)
     wlr_output_transformed_resolution(monitor->wlr_output, &output_w, &output_h);
 
     /* the bar is narrower than the output by its margin on both sides */
-    int padding_px = (int)roundf((float)bar_margin_x() * monitor->wlr_output->scale);
+    const double margin_px = round((double)bar_margin_x(monitor) * monitor->wlr_output->scale);
+    const int padding_px = (int)fmin(margin_px, MAX(0, (output_w - 1) / 2));
     monitor->bar_metrics.width_px = MAX(1, output_w - 2 * padding_px);
     monitor->bar_metrics.logical_width =
         (int)((float)monitor->bar_metrics.width_px / monitor->wlr_output->scale);

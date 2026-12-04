@@ -484,11 +484,10 @@ static void settings_apply_bar(LoadedSettings* loaded, const struct scfg_block* 
     loaded->values.bar.box_radius =
         settings_get_uint(block, "barboxradius", loaded->values.bar.box_radius);
     loaded->values.bar.radius = settings_get_int(block, "barradius", loaded->values.bar.radius);
-    loaded->values.bar.padding = settings_get_uint(block, "barpadding", loaded->values.bar.padding);
     loaded->values.bar.margin_x =
-        settings_get_int(block, "barmarginx", loaded->values.bar.margin_x);
+        (int)settings_get_bounded(block, "barmarginx", 0, INT_MAX, loaded->values.bar.margin_x);
     loaded->values.bar.margin_y =
-        settings_get_int(block, "barmarginy", loaded->values.bar.margin_y);
+        (int)settings_get_bounded(block, "barmarginy", 0, INT_MAX, loaded->values.bar.margin_y);
     loaded->values.bar.content_padding =
         settings_get_int(block, "barcontentpad", loaded->values.bar.content_padding);
     loaded->values.bar.section_gap =

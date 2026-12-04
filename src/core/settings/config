@@ -102,10 +102,9 @@ bar {
 	barboxradius 2
 	# corner radius of the bar, -1 follows cornerpx
 	barradius -1
-	barpadding 0
-	# px from the screen edges, -1 follows barpadding
-	barmarginx -1
-	barmarginy -1
+	# px from the screen edges
+	barmarginx 0
+	barmarginy 0
 	# px around the text, -1 follows the font height
 	barcontentpad -1
 	# px between tags, layout, title, status and tray

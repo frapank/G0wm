@@ -202,7 +202,6 @@ typedef struct {
     int layout_symbol;
     unsigned int box_radius;
     int radius;
-    unsigned int padding;
     int margin_x;
     int margin_y;
     int content_padding;

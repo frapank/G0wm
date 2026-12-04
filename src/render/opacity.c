@@ -84,10 +84,10 @@ void opacity_blur_bar(Monitor* monitor)
         return;
 
     RenderBuffer* buffer = monitor->blur_buffer_pool[0];
-    int x = bar_margin_x() + bar_rounding;
-    int y = settings->bar.top
-                ? bar_margin_y()
-                : monitor->geometry.height - monitor->bar_metrics.logical_height - bar_margin_y();
+    int x = bar_margin_x(monitor) + bar_rounding;
+    int y = settings->bar.top ? bar_margin_y(monitor)
+                              : monitor->geometry.height - monitor->bar_metrics.logical_height -
+                                    bar_margin_y(monitor);
     int width =
         MIN(monitor->bar_metrics.logical_width - 2 * bar_rounding, monitor->wallpaper_width_px - x);
     int height = MIN(monitor->bar_metrics.logical_height, monitor->wallpaper_height_px - y);

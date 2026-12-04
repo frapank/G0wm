@@ -227,9 +227,8 @@ rule {
 | `barltsymbol` | `false` | Show the symbol of the current layout. |
 | `barboxradius` | `2` | Corner radius of the small squares marking the occupied tags, when `bartagdots` is off. |
 | `barradius` | `-1` | Corner radius of the bar, in pixels. Below `0` it follows `cornerpx`. |
-| `barpadding` | `0` | Space between the bar and the screen edges, in pixels. |
-| `barmarginx` | `-1` | Space between the bar and the left and right screen edges, in pixels. Below `0` it follows `barpadding`. |
-| `barmarginy` | `-1` | Space between the bar and the top or bottom screen edge, in pixels. Below `0` it follows `barpadding`. |
+| `barmarginx` | `0` | Space between the bar and the left and right screen edges, in pixels. |
+| `barmarginy` | `0` | Space between the bar and the top or bottom screen edge, in pixels. |
 | `barcontentpad` | `-1` | Space around the text in the bar, in pixels. Below `0` it follows the font height. |
 | `barsectiongap` | `0` | Space between the tags, the layout symbol, the title, the status and the tray, in pixels. |
 | `barheight` | `1.1` | Bar height, as a multiple of the font height. `0` is automatic. |

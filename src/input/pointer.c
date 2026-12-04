@@ -101,8 +101,9 @@ static unsigned int input_bar_click(Monitor* pointer_monitor, ActionArg* argumen
 
     unsigned int tag_index = 0;
     unsigned int tags_width = 0;
-    const double click_x = (cursor->x - pointer_monitor->geometry.x - bar_margin_x()) *
-                           pointer_monitor->wlr_output->scale;
+    const double click_x =
+        (cursor->x - pointer_monitor->geometry.x - bar_margin_x(pointer_monitor)) *
+        pointer_monitor->wlr_output->scale;
     const int tray_width = tray_get_width(pointer_monitor->tray);
     const int status_width = bar_status_shown(pointer_monitor) ? STATUSW(pointer_monitor) : 0;
     const int status_x = bar_status_x(pointer_monitor, status_width, tray_width);
