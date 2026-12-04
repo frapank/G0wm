@@ -142,8 +142,7 @@ void corner_cut(uint32_t* pixels, int width, int height, int radius)
 static uint32_t corner_color(int scheme)
 {
     uint32_t border = settings_scheme(scheme)[ColBorder];
-    uint32_t alpha =
-        (uint32_t)((float)(border & 0xff) * opacity_part_current(settings->opacity.border));
+    uint32_t alpha = (uint32_t)((float)(border & 0xff) * opacity_decorations_current());
 
     return (alpha << 24) | ((((border >> 24) & 0xff) * alpha / 255) << 16) |
            ((((border >> 16) & 0xff) * alpha / 255) << 8) | (((border >> 8) & 0xff) * alpha / 255);

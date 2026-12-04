@@ -181,11 +181,9 @@ bool bar_private_dot(const WindowClient* client, uint32_t* rgba)
     return true;
 }
 
-double bar_private_radius(int diameter)
+double bar_dot_radius(int diameter)
 {
-    return diameter / 2.0 *
-           (settings->windows.private_round < 0 ? settings->bar.tag_dot_round
-                                                : settings->windows.private_round);
+    return diameter / 2.0 * settings->bar.tag_dot_round;
 }
 
 /* scheme with an opaque background */
@@ -263,8 +261,7 @@ static bool bar_draw_urgent(Monitor* monitor,
     Img* previous = monitor->draw_context->image;
     drwl_setimage(monitor->draw_context, buffer->image);
     memset(buffer->pixels, 0, (size_t)width * (size_t)height * sizeof(uint32_t));
-    bar_draw_pill(monitor, 0, 0, width, height, height / 2.0 * settings->bar.tag_dot_round, false,
-                  color);
+    bar_draw_pill(monitor, 0, 0, width, height, bar_dot_radius(height), false, color);
     drwl_setimage(monitor->draw_context, previous);
     buffer_apply(node, buffer);
     wlr_buffer_unlock(&buffer->base);
@@ -272,7 +269,7 @@ static bool bar_draw_urgent(Monitor* monitor,
     wlr_scene_node_set_position(&node->node, (int)roundf(x / scale), (int)roundf(y / scale));
     wlr_scene_buffer_set_dest_size(node, MAX((int)roundf(width / scale), 1),
                                    MAX((int)roundf(height / scale), 1));
-    wlr_scene_buffer_set_opacity(node, opacity_part_current(settings->opacity.bar) * bar_pulse());
+    wlr_scene_buffer_set_opacity(node, opacity_decorations_current() * bar_pulse());
     wlr_scene_node_set_enabled(&node->node, true);
     return true;
 }
@@ -290,7 +287,7 @@ static int bar_pulse_tick(void*)
             pulsing |= monitor->bar_pulsing;
             continue;
         }
-        const float opacity = opacity_part_current(settings->opacity.bar) * bar_pulse();
+        const float opacity = opacity_decorations_current() * bar_pulse();
         for (size_t i = 0; i < LENGTH(monitor->bar_urgent); i++) {
             struct wlr_scene_buffer* node = monitor->bar_urgent[i].scene;
             if (node && node->node.enabled)
@@ -390,7 +387,7 @@ static int bar_draw_notification_dot(Monitor* monitor, int x, int free_width)
     drwl_rect(monitor->draw_context, x, 0, width, monitor->bar_metrics.height_px, 1, 1);
     bar_draw_pill(monitor, x + monitor->horizontal_padding / 2,
                   (monitor->bar_metrics.height_px - dot_size) / 2, dot_size, dot_size,
-                  bar_private_radius(dot_size), false, dot_color);
+                  bar_dot_radius(dot_size), false, dot_color);
     return width;
 }
 
@@ -406,7 +403,7 @@ static void bar_draw_window_title(Monitor* monitor,
     const int box_size = monitor->draw_context->font->height / 6 + 2;
     const int box_y =
         (monitor->bar_metrics.height_px - monitor->draw_context->font->height) / 2 + box_inset;
-    const double box_radius = settings->bar.box_radius * monitor->wlr_output->scale;
+    const double box_radius = bar_dot_radius(box_size);
     const int scheme = selected ? COLOR_SCHEME_SELECTED : COLOR_SCHEME_BAR;
 
     drwl_setscheme(monitor->draw_context,
@@ -420,7 +417,7 @@ static void bar_draw_window_title(Monitor* monitor,
     uint32_t dot_color;
     if (bar_private_dot(client, &dot_color))
         bar_draw_pill(monitor, x + box_inset + (client->is_floating ? box_size + box_inset : 0),
-                      box_y, box_size, box_size, bar_private_radius(box_size), false, dot_color);
+                      box_y, box_size, box_size, bar_dot_radius(box_size), false, dot_color);
 }
 
 /* What screen sharing gets in place of a private notification: a placeholder,
@@ -442,15 +439,17 @@ static void bar_draw_shared_notification(Monitor* monitor,
     }
 }
 
-/* below 0 they follow bar.padding */
-int bar_margin_x(void)
+int bar_margin_x(const Monitor* monitor)
 {
-    return settings->bar.margin_x < 0 ? (int)settings->bar.padding : settings->bar.margin_x;
+    int width, height;
+    wlr_output_effective_resolution(monitor->wlr_output, &width, &height);
+    return MIN(settings->bar.margin_x, MAX(0, (width - 1) / 2));
 }
 
-int bar_margin_y(void)
+int bar_margin_y(const Monitor* monitor)
 {
-    return settings->bar.margin_y < 0 ? (int)settings->bar.padding : settings->bar.margin_y;
+    return MIN(settings->bar.margin_y,
+               MAX(0, monitor->geometry.height - monitor->bar_metrics.logical_height - 1));
 }
 
 int bar_section_gap(const Monitor* monitor)
@@ -476,9 +475,6 @@ static void bar_draw_gap(Monitor* monitor, int x, int width)
 /* shared with input_bar_click() */
 int bar_tag_width(Monitor* monitor, Monitor* target, uint32_t tag)
 {
-
-    if (!settings->bar.tag_dots)
-        return (int)TEXTW(monitor, settings->look.tags[tag]);
     int dot_size;
     int dot_lead;
     int dot_width;
@@ -558,12 +554,10 @@ static void bar_draw_contents(Monitor* monitor, bool draw_titles)
             urgent |= client->tags;
     }
 
-    /* dots mode: each tag is a dot (a pill when selected) colored by its state,
-     * with no number. numbers mode is the loop below */
     WindowClient* focused = client_top(target);
     int cur_x = 0;
     bool pulsing = false;
-    for (uint32_t i = 0; i < settings->look.tag_count && settings->bar.tag_dots; i++) {
+    for (uint32_t i = 0; i < settings->look.tag_count; i++) {
         uint32_t tag_bit = 1u << i;
         int dot_size;
         int dot_lead;
@@ -593,7 +587,7 @@ static void bar_draw_contents(Monitor* monitor, bool draw_titles)
                 (dot_x < corner_r ||
                  dot_x + dot_width > monitor->bar_metrics.width_px - corner_r) &&
                 (dot_y < corner_r || dot_y + dot_size > monitor->bar_metrics.height_px - corner_r);
-            if (opacity_part_current(settings->opacity.bar) == 1.0f && !clipped)
+            if (opacity_decorations_current() == 1.0f && !clipped)
                 overlay = bar_draw_urgent(monitor, i, dot_x, dot_y, dot_width, dot_size, color);
             if (!overlay) {
                 color = (color & ~0xffu) | (uint32_t)((color & 0xffu) * bar_pulse());
@@ -602,46 +596,14 @@ static void bar_draw_contents(Monitor* monitor, bool draw_titles)
             pulsing = true;
         }
         if (!overlay)
-            bar_draw_pill(monitor, dot_x, dot_y, dot_width, dot_size,
-                          dot_size / 2.0 * settings->bar.tag_dot_round, false, color);
+            bar_draw_pill(monitor, dot_x, dot_y, dot_width, dot_size, bar_dot_radius(dot_size),
+                          false, color);
         cur_x += tag_w;
     }
     monitor->bar_pulsing = pulsing;
     if (pulsing)
         bar_pulse_arm();
 
-    /* occupied-tag squares in the corner of the tag number (numbers mode)
-     * placed from the text's centered offset so they line up with it */
-    int text_inset = monitor->draw_context->font->height / 9;
-    int marker_size = monitor->draw_context->font->height / 6 + 2;
-    int text_inset_y =
-        (monitor->bar_metrics.height_px - monitor->draw_context->font->height) / 2 + text_inset;
-    double marker_radius = settings->bar.box_radius * monitor->wlr_output->scale;
-    for (uint32_t i = 0; i < settings->look.tag_count && !settings->bar.tag_dots; i++) {
-        uint32_t tag_bit = 1u << i;
-        int tag_w = TEXTW(monitor, settings->look.tags[i]);
-
-        int scheme = target->tagsets[target->selected_tagset_index] & tag_bit
-                         ? COLOR_SCHEME_TAG_SELECTED
-                     : occupied & tag_bit ? COLOR_SCHEME_TAG_OCCUPIED
-                                          : COLOR_SCHEME_TAG_EMPTY;
-        /* an urgent tag is drawn inverted, unless tagurg has colors for it */
-        int invert = (urgent & tag_bit) != 0;
-        if (invert && (settings->look.colors[COLOR_SCHEME_TAG_URGENT][ColFg] ||
-                       settings->look.colors[COLOR_SCHEME_TAG_URGENT][ColBg])) {
-            scheme = COLOR_SCHEME_TAG_URGENT;
-            invert = 0;
-        }
-        drwl_setscheme(monitor->draw_context, settings_scheme(scheme));
-        drwl_text(monitor->draw_context, cur_x, 0, tag_w, monitor->bar_metrics.height_px,
-                  monitor->horizontal_padding / 2, settings->look.tags[i], invert);
-        if (occupied & tag_bit)
-            bar_draw_pill(monitor, cur_x + tag_w - text_inset - marker_size, text_inset_y,
-                          marker_size, marker_size, marker_radius,
-                          !(is_selected && focused && focused->tags & tag_bit),
-                          monitor->draw_context->scheme[invert ? ColBg : ColFg]);
-        cur_x += tag_w;
-    }
     if (settings->bar.layout_symbol) {
         int symbol_w = TEXTW(monitor, target->layout_symbol);
 
@@ -712,6 +674,8 @@ static void bar_draw_contents(Monitor* monitor, bool draw_titles)
                           drwl_font_getwidth(monitor->draw_context, runner_buffer);
             runner_buffer[runner_cursor] = saved_char;
 
+            const int text_inset = font_h / 9;
+            const int text_inset_y = (monitor->bar_metrics.height_px - font_h) / 2 + text_inset;
             if (caret_x + caret_w <= free_end)
                 bar_draw_pill(monitor, caret_x, text_inset_y, caret_w, font_h - 2 * text_inset,
                               caret_w / 2.0, 0, settings->look.colors[COLOR_SCHEME_RUNNER][ColFg]);
@@ -796,16 +760,15 @@ static void bar_draw_contents(Monitor* monitor, bool draw_titles)
     corner_cut(buffer->pixels, monitor->bar_metrics.width_px, monitor->bar_metrics.height_px,
                corner_r);
 
-    wlr_scene_buffer_set_opacity(monitor->bar_scene_buffer,
-                                 opacity_part_current(settings->opacity.bar));
+    wlr_scene_buffer_set_opacity(monitor->bar_scene_buffer, opacity_decorations_current());
     wlr_scene_buffer_set_dest_size(monitor->bar_scene_buffer, monitor->bar_metrics.logical_width,
                                    monitor->bar_metrics.logical_height);
     wlr_scene_node_set_position(
-        &monitor->bar_scene_buffer->node, monitor->geometry.x + bar_margin_x(),
-        monitor->geometry.y + (settings->bar.top
-                                   ? bar_margin_y()
-                                   : monitor->geometry.height -
-                                         monitor->bar_metrics.logical_height - bar_margin_y()));
+        &monitor->bar_scene_buffer->node, monitor->geometry.x + bar_margin_x(monitor),
+        monitor->geometry.y +
+            (settings->bar.top ? bar_margin_y(monitor)
+                               : monitor->geometry.height - monitor->bar_metrics.logical_height -
+                                     bar_margin_y(monitor)));
     if (monitor->bar_urgent_tree) {
         wlr_scene_node_set_position(&monitor->bar_urgent_tree->node,
                                     monitor->bar_scene_buffer->node.x,
@@ -858,25 +821,37 @@ void bar_update(Monitor* monitor)
     wlr_output_transformed_resolution(monitor->wlr_output, &output_w, &output_h);
 
     /* the bar is narrower than the output by its margin on both sides */
-    int padding_px = (int)roundf((float)bar_margin_x() * monitor->wlr_output->scale);
+    const double margin_px = round((double)bar_margin_x(monitor) * monitor->wlr_output->scale);
+    const int padding_px = (int)fmin(margin_px, MAX(0, (output_w - 1) / 2));
     monitor->bar_metrics.width_px = MAX(1, output_w - 2 * padding_px);
     monitor->bar_metrics.logical_width =
-        (int)((float)monitor->bar_metrics.width_px / monitor->wlr_output->scale);
+        MAX(1, (int)((float)monitor->bar_metrics.width_px / monitor->wlr_output->scale));
 
     wlr_scene_node_set_enabled(&monitor->bar_scene_buffer->node, bar_visible(monitor));
 
     buffer_pool_drop(monitor->bar_buffer_pool, LENGTH(monitor->bar_buffer_pool));
     buffer_pool_drop(monitor->capture_buffer_pool, LENGTH(monitor->capture_buffer_pool));
 
-    if (monitor->bar_metrics.scale == monitor->wlr_output->scale && monitor->draw_context)
-        return;
-
-    drwl_font_destroy(monitor->draw_context->font);
+    const float scale = monitor->wlr_output->scale;
+    const bool update_font = monitor->bar_metrics.scale != scale;
     char font_attrs[12];
-    snprintf(font_attrs, sizeof(font_attrs), "dpi=%.2f", 96. * monitor->wlr_output->scale);
-    if (!(drwl_font_create(monitor->draw_context, settings->look.font_count, settings->look.fonts,
-                           font_attrs)))
-        util_die("Could not load font");
+    if (update_font) {
+        drwl_font_destroy(monitor->draw_context->font);
+        snprintf(font_attrs, sizeof(font_attrs), "dpi=%.2f", 96. * scale);
+        if (!drwl_font_create(monitor->draw_context, settings->look.font_count,
+                              settings->look.fonts, font_attrs))
+            util_die("Could not load font");
+    }
+
+    const int font_height = monitor->draw_context->font->height;
+    const double title_height = settings->windows.title_height > 0
+                                    ? round((double)font_height * settings->windows.title_height)
+                                    : font_height + 6.0;
+    monitor->titlebar_metrics.height_px = (int)fmax(font_height, fmin(output_h, title_height));
+    monitor->titlebar_metrics.logical_height =
+        (int)((float)monitor->titlebar_metrics.height_px / monitor->wlr_output->scale);
+    if (!update_font)
+        return;
 
     monitor->bar_metrics.scale = monitor->wlr_output->scale;
     monitor->horizontal_padding =
@@ -892,15 +867,6 @@ void bar_update(Monitor* monitor)
                 monitor->draw_context->font->height);
     monitor->bar_metrics.logical_height =
         (int)((float)monitor->bar_metrics.height_px / monitor->wlr_output->scale);
-    monitor->titlebar_metrics.height_px =
-        monitor->draw_context->font->height + (int)settings->windows.title_padding;
-    if (settings->windows.title_height > 0)
-        monitor->titlebar_metrics.height_px =
-            MAX((int)((float)monitor->draw_context->font->height * settings->windows.title_height +
-                      0.5f),
-                monitor->draw_context->font->height);
-    monitor->titlebar_metrics.logical_height =
-        (int)((float)monitor->titlebar_metrics.height_px / monitor->wlr_output->scale);
 
     if (settings->bar.enabled && settings->systray.enabled && tray_watcher.running) {
         if (monitor->tray)

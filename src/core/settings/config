@@ -44,22 +44,18 @@ windows {
 	cornerstyle normal
 	cornerpx 0
 	gaps 1
-	gappx 3
-	# between windows, outer at the screen edges, -1 follows gappx
-	gappx_inner -1
-	gappx_outer -1
+	# between windows and along the screen edges
+	gappx_inner 3
+	gappx_outer 3
 	smartgaps false
 	titlebar true
-	titlepadding 6
-	# times the font height, 0 follows titlepadding
+	# times the font height, 0 for automatic
 	titleheight 0
 	titlecenter true
 	# shown with the pointer over it
 	titleclose true
 	titleclosecolor #ff5f57ff
 	privatecolor #9b59f6ff
-	# below 0 follows bartagdotround
-	privateround -1
 	# every window private, the dot marks public ones
 	alwaysprivate false
 	publiccolor #5bc8f5ff
@@ -87,8 +83,6 @@ bar {
 	showbar true
 	topbar true
 	barwintitle false
-	# dots instead of the tag names
-	bartagdots true
 	# px, 0 for automatic
 	bartagdotsize 0
 	# px between dots, 0 for automatic
@@ -100,13 +94,11 @@ bar {
 	# ms per pulse of an urgent tag, 0 off
 	barurgentpulse 1200
 	barltsymbol false
-	barboxradius 2
 	# corner radius of the bar, -1 follows cornerpx
 	barradius -1
-	barpadding 0
-	# px from the screen edges, -1 follows barpadding
-	barmarginx -1
-	barmarginy -1
+	# px from the screen edges
+	barmarginx 0
+	barmarginy 0
 	# px around the text, -1 follows the font height
 	barcontentpad -1
 	# px between tags, layout, title, status and tray
@@ -136,10 +128,6 @@ bar {
 	notification_privatehide false
 	# left or right of the free part of the bar
 	notification_dot right
-	# #00000000 follows privatecolor
-	notification_privatecolor #00000000
-	# #00000000 follows publiccolor
-	notification_publiccolor #00000000
 	# shown while nothing is typed
 	runner_placeholder Run...
 	# 0 for none
@@ -148,8 +136,6 @@ bar {
 	runner_pillheight 1
 	# 0 for automatic
 	runner_pillpadding 1
-	# below 0 follows bartagdotround
-	runner_pillround -1
 	runner_fuzzy true
 	# none, selected or all
 	runner_icons selected
@@ -186,10 +172,6 @@ opacity {
 	opacity_unfocus 1
 	# bar, title bars and borders
 	opacity_deco 1
-	# below 0 follows opacity_deco
-	opacity_bar -1
-	opacity_title -1
-	opacity_border -1
 	# normal or blur
 	opacity_type normal
 	blur_radius 15
@@ -229,10 +211,6 @@ input {
 	# none, flat or adaptive, speed from -1 to 1
 	accel_profile adaptive
 	accel_speed 0
-	# the same three, for touchpads
-	touchpad_natural_scrolling false
-	touchpad_accel_profile adaptive
-	touchpad_accel_speed 0
 	# held while pinching to zoom, none for off
 	pinchzoom_mod logo
 	# lrm or lmr

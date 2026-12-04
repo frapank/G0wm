@@ -84,9 +84,7 @@ void bar_draw_candidates(Monitor* monitor, int start_x, int end_x)
     pill_height = MIN(MAX(pill_height, font_height), bar_px);
     int padding = settings->runner.pill_padding ? (int)round(settings->runner.pill_padding * scale)
                                                 : monitor->horizontal_padding / 2;
-    double radius = pill_height / 2.0 *
-                    (settings->runner.pill_round < 0 ? settings->bar.tag_dot_round
-                                                     : settings->runner.pill_round);
+    double radius = bar_dot_radius(pill_height);
 
     /* drwl_text() paints behind the text too, keep that off the round ends */
     int margin = (pill_height - font_height) / 2;

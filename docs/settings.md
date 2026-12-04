@@ -42,7 +42,8 @@ look {
 
 windows {
 	borderpx 2
-	gappx 6
+	gappx_inner 6
+	gappx_outer 6
 }
 ```
 
@@ -92,7 +93,7 @@ Fonts, colors and tags.
 | `rootcolor` | <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` | Background color when there is no wallpaper. |
 | `fullscreen_bg` | <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` | Color behind a fullscreen window smaller than the output. |
 | `wallpaper` <sup>integrated background</sup> | empty | Path of the wallpaper image. Empty for none. |
-| `tags` | `1` to `9` | Names of the tags, in order. At most 31 are used. |
+| `tags` | `1` to `9` | Names of the tags in the runner, in bar order. At most 31 are used. |
 
 The ones marked <sup>integrated background</sup> are only there if g0wm was
 built with the integrated background.
@@ -129,7 +130,7 @@ look {
 | `tagempty` | Empty tags. Unset, the dot is a faded `norm` text color | follows `norm` |
 | `tagocc` | Occupied tags | follows `norm` |
 | `tagsel` | Selected tag | follows `sel` |
-| `tagurg` | Urgent tags. The dot takes its border color. Without dots the tag is drawn inverted unless `tagurg` sets a text or background | follows `urg` |
+| `tagurg` | Urgent tags. The dot takes its border color | follows `urg` |
 | `border` | Border of unfocused windows, only the border color is used | follows `norm` |
 | `bordersel` | Border of the focused window | follows `sel` |
 | `borderurg` | Border of urgent windows | follows `urg` |
@@ -154,21 +155,18 @@ Borders, gaps and title bars.
 | `cornerstyle` | `normal` | Shape of the corners: `normal` or `squircle`. |
 | `cornerpx` | `0` | Corner radius, in pixels. `0` for square corners. |
 | `gaps` | `1` | Whether the gaps are on at startup. Toggled with `togglegaps`. |
-| `gappx` | `3` | Gap size, in pixels. |
-| `gappx_inner` | `-1` | Gap between windows, in pixels. Below `0` it follows `gappx`. |
-| `gappx_outer` | `-1` | Gap along the screen edges, in pixels. Below `0` it follows `gappx`. |
+| `gappx_inner` | `3` | Gap between windows, in pixels. |
+| `gappx_outer` | `3` | Gap along the screen edges, in pixels. |
 | `smartgaps` | `false` | No gaps when there is only one window. |
 | `titlebar` | `true` | Show a title bar on the windows. Toggled with `toggletitlebar`. |
-| `titlepadding` | `6` | Extra height of the title bar, in pixels. |
-| `titleheight` | `0` | Title bar height, as a multiple of the font height. `0` uses `titlepadding`. |
+| `titleheight` | `0` | Title bar height, as a multiple of the font height. `0` uses the font height plus 6 pixels. |
 | `titlecenter` | `true` | Center the title text. |
 | `titleclose` | `true` | Show a close button on the title bar while the pointer is over it. |
 | `titleclosecolor` | <img src="../.forgejo/assets/color-ff5f57.svg" width="12" height="12"> `#ff5f57ff` | Color of the close button. |
 | `privatetitle` | `{app}` | Shown instead of the title of a private window in screen sharing (title bar, tabs and bar), in the runner and in the window list given to other apps. Your screen keeps the real title. `{app}` is replaced by the app id. |
-| `privatecolor` | <img src="../.forgejo/assets/color-9b59f6.svg" width="12" height="12"> `#9b59f6ff` | Color of the dot on a private window. |
-| `privateround` | `-1` | Roundness of that dot, from `0` (square) to `1` (round). Below `0` it follows `bartagdotround`. |
+| `privatecolor` | <img src="../.forgejo/assets/color-9b59f6.svg" width="12" height="12"> `#9b59f6ff` | Color of the dot marking a private window or hidden notifications. |
 | `alwaysprivate` | `false` | Every window opens private and `toggleprivate` makes it public instead, marked by a dot in `publiccolor`. Changing it on reload resets all the open windows. |
-| `publiccolor` | <img src="../.forgejo/assets/color-5bc8f5.svg" width="12" height="12"> `#5bc8f5ff` | Color of the dot on a public window, with `alwaysprivate` on. |
+| `publiccolor` | <img src="../.forgejo/assets/color-5bc8f5.svg" width="12" height="12"> `#5bc8f5ff` | Color of the dot marking a public window with `alwaysprivate` on, or visible notifications. |
 | `movethreshold` | `4` | Pixels to drag a title bar before the window starts moving. |
 | `movesnap` | `12` | Distance in pixels at which a moved floating window sticks to an edge. `0` turns it off. |
 
@@ -219,18 +217,15 @@ rule {
 | `showbar` | `true` | Show the bar. |
 | `topbar` | `true` | Bar at the top. `false` puts it at the bottom. |
 | `barwintitle` | `false` | Show the title of the focused window in the bar. |
-| `bartagdots` | `true` | Draw the tags as dots instead of their names. |
 | `bartagdotsize` | `0` | Dot size, in pixels. `0` is automatic. |
 | `bartagdotgap` | `0` | Space between the dots, in pixels. `0` is automatic. |
 | `bartagdotwidth` | `3` | Width of the selected dot, as a multiple of the dot size. At least `1`. |
-| `bartagdotround` | `1` | Roundness of the dots, from `0` (square) to `1` (round). |
+| `bartagdotround` | `1` | Roundness of tag dots, privacy dots, the floating-window marker and runner pills, from `0` (square) to `1` (round). |
 | `barurgentpulse` | `1200` | Length of one pulse of an urgent tag, in milliseconds. `0` turns it off. |
 | `barltsymbol` | `false` | Show the symbol of the current layout. |
-| `barboxradius` | `2` | Corner radius of the small squares marking the occupied tags, when `bartagdots` is off. |
 | `barradius` | `-1` | Corner radius of the bar, in pixels. Below `0` it follows `cornerpx`. |
-| `barpadding` | `0` | Space between the bar and the screen edges, in pixels. |
-| `barmarginx` | `-1` | Space between the bar and the left and right screen edges, in pixels. Below `0` it follows `barpadding`. |
-| `barmarginy` | `-1` | Space between the bar and the top or bottom screen edge, in pixels. Below `0` it follows `barpadding`. |
+| `barmarginx` | `0` | Space between the bar and the left and right screen edges, in pixels. |
+| `barmarginy` | `0` | Space between the bar and the top or bottom screen edge, in pixels. |
 | `barcontentpad` | `-1` | Space around the text in the bar, in pixels. Below `0` it follows the font height. |
 | `barsectiongap` | `0` | Space between the tags, the layout symbol, the title, the status and the tray, in pixels. |
 | `barheight` | `1.1` | Bar height, as a multiple of the font height. `0` is automatic. |
@@ -264,9 +259,9 @@ them again. With `privatenotify` off they are shown, and the same action hides
 them.
 
 While they differ from `privatenotify`, a dot on one side of the free part of
-the bar says so: in `notification_publiccolor` when they are shown, in
-`notification_privatecolor` when they are hidden. It is sized like the tag dots
-and rounded like the dot of a private window (`privateround`).
+the bar uses `publiccolor` when they are shown and `privatecolor` when they
+are hidden. It is sized like the tag dots
+and uses `bartagdotround`.
 
 | Setting | Default | Description |
 | --- | --- | --- |
@@ -279,8 +274,6 @@ and rounded like the dot of a private window (`privateround`).
 | `notification_privatetext` | `G0wm is hiding this notification` | Shown to screen sharing instead of a hidden notification. Your screen keeps the real text. `{app}` is replaced by the name of the app that sent it. |
 | `notification_privatehide` | `false` | Leave a hidden notification out of screen sharing altogether, with no placeholder: it gets the bar as if there were no notification. |
 | `notification_dot` | `right` | Side of the free part of the bar where the dot goes: `left` or `right`. |
-| `notification_privatecolor` | `#00000000` | Color of the dot while the notifications are hidden, with `privatenotify` off. `#00000000` follows `privatecolor`. |
-| `notification_publiccolor` | `#00000000` | Color of the dot while the notifications are shown, with `privatenotify` on. `#00000000` follows `publiccolor`. |
 
 ### Runner
 
@@ -319,7 +312,6 @@ something else, like math or a web search.
 | --- | --- | --- |
 | `runner_pillheight` | `1` | Height of the pill behind the selected entry, in pixels. `0` fits the font. |
 | `runner_pillpadding` | `1` | Side padding of the pill, in pixels. `0` is automatic. |
-| `runner_pillround` | `-1` | Roundness of the pill, from `0` to `1`. Below `0` it follows `bartagdotround`. |
 | `runner_icons` | `selected` | Entries with an icon: `none`, `selected` or `all`. |
 | `runner_iconsize` | `0` | Icon size, in pixels. `0` fits the font. |
 | `runner_iconround` | `0.4` | Roundness of the stand-in for a missing icon, from `0` to `1`. |
@@ -335,9 +327,6 @@ something else, like math or a web search.
 | `opacity_focus` | `1.0` | Opacity of the focused window, from `0` to `1`. |
 | `opacity_unfocus` | `1.0` | Opacity of the other windows. |
 | `opacity_deco` | `1.0` | Opacity of the bar, the title bars and the borders. |
-| `opacity_bar` | `-1` | Opacity of the bar. Below `0` it follows `opacity_deco`. |
-| `opacity_title` | `-1` | Opacity of the title bars. Below `0` it follows `opacity_deco`. |
-| `opacity_border` | `-1` | Opacity of the borders. Below `0` it follows `opacity_deco`. |
 | `opacity_type` <sup>integrated background</sup> | `normal` | `normal`, or `blur` to blur what is behind a transparent window. |
 | `blur_radius` <sup>integrated background</sup> | `15` | Blur radius, in pixels. |
 | `blur_passes` <sup>integrated background</sup> | `1` | Blur passes. More passes give a smoother blur and cost more. |
@@ -383,6 +372,9 @@ input {
 
 ### Touchpad and mouse
 
+Mouse and touchpad share the same scrolling direction, acceleration profile
+and pointer speed.
+
 | Setting | Default | Description |
 | --- | --- | --- |
 | `tap_to_click` | `true` | Tap to click. |
@@ -397,9 +389,6 @@ input {
 | `send_events_mode` | `enabled` | `enabled`, `disabled` or `disabled-on-external-mouse`. |
 | `accel_profile` | `adaptive` | Pointer acceleration: `none`, `flat` or `adaptive`. |
 | `accel_speed` | `0` | Pointer speed, from `-1` to `1`. |
-| `touchpad_natural_scrolling` | `false` | `natural_scrolling`, for touchpads only. |
-| `touchpad_accel_profile` | `adaptive` | `accel_profile`, for touchpads only. |
-| `touchpad_accel_speed` | `0` | `accel_speed`, for touchpads only. |
 | `button_map` | `lrm` | Buttons of a one, two and three finger tap: `lrm` or `lmr`. |
 
 ### Tablet and touchscreen

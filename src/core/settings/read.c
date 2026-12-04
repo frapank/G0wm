@@ -6,6 +6,7 @@
  */
 
 #include <errno.h>
+#include <float.h>
 #include <libinput.h>
 #include <limits.h>
 #include <linux/input-event-codes.h>
@@ -407,20 +408,16 @@ static void settings_apply_windows(LoadedSettings* loaded, const struct scfg_blo
     loaded->values.windows.corner_radius =
         settings_get_uint(block, "cornerpx", loaded->values.windows.corner_radius);
     loaded->values.windows.gaps = settings_get_int(block, "gaps", loaded->values.windows.gaps);
-    loaded->values.windows.gap_size =
-        settings_get_uint(block, "gappx", loaded->values.windows.gap_size);
-    loaded->values.windows.gap_inner =
-        settings_get_int(block, "gappx_inner", loaded->values.windows.gap_inner);
-    loaded->values.windows.gap_outer =
-        settings_get_int(block, "gappx_outer", loaded->values.windows.gap_outer);
+    loaded->values.windows.gap_inner = (int)settings_get_bounded(block, "gappx_inner", 0, INT_MAX,
+                                                                 loaded->values.windows.gap_inner);
+    loaded->values.windows.gap_outer = (int)settings_get_bounded(block, "gappx_outer", 0, INT_MAX,
+                                                                 loaded->values.windows.gap_outer);
     loaded->values.windows.smart_gaps =
         settings_get_bool(block, "smartgaps", loaded->values.windows.smart_gaps);
     loaded->values.windows.title_bar =
         settings_get_bool(block, "titlebar", loaded->values.windows.title_bar);
-    loaded->values.windows.title_padding =
-        settings_get_uint(block, "titlepadding", loaded->values.windows.title_padding);
-    loaded->values.windows.title_height =
-        (float)settings_get_number(block, "titleheight", loaded->values.windows.title_height);
+    loaded->values.windows.title_height = (float)settings_get_bounded(
+        block, "titleheight", 0, FLT_MAX, loaded->values.windows.title_height);
     loaded->values.windows.title_center =
         settings_get_bool(block, "titlecenter", loaded->values.windows.title_center);
     loaded->values.windows.title_close =
@@ -429,8 +426,6 @@ static void settings_apply_windows(LoadedSettings* loaded, const struct scfg_blo
         settings_get_hex(block, "titleclosecolor", loaded->values.windows.title_close_color);
     loaded->values.windows.private_color =
         settings_get_hex(block, "privatecolor", loaded->values.windows.private_color);
-    loaded->values.windows.private_round = (float)fmin(
-        settings_get_number(block, "privateround", loaded->values.windows.private_round), 1);
     loaded->values.windows.always_private =
         settings_get_bool(block, "alwaysprivate", loaded->values.windows.always_private);
     loaded->values.windows.public_color =
@@ -468,8 +463,6 @@ static void settings_apply_bar(LoadedSettings* loaded, const struct scfg_block* 
     loaded->values.bar.top = settings_get_bool(block, "topbar", loaded->values.bar.top);
     loaded->values.bar.window_title =
         settings_get_bool(block, "barwintitle", loaded->values.bar.window_title);
-    loaded->values.bar.tag_dots =
-        settings_get_bool(block, "bartagdots", loaded->values.bar.tag_dots);
     loaded->values.bar.tag_dot_size =
         settings_get_uint(block, "bartagdotsize", loaded->values.bar.tag_dot_size);
     loaded->values.bar.tag_dot_gap =
@@ -482,14 +475,11 @@ static void settings_apply_bar(LoadedSettings* loaded, const struct scfg_block* 
         settings_get_uint(block, "barurgentpulse", loaded->values.bar.urgent_pulse);
     loaded->values.bar.layout_symbol =
         settings_get_bool(block, "barltsymbol", loaded->values.bar.layout_symbol);
-    loaded->values.bar.box_radius =
-        settings_get_uint(block, "barboxradius", loaded->values.bar.box_radius);
     loaded->values.bar.radius = settings_get_int(block, "barradius", loaded->values.bar.radius);
-    loaded->values.bar.padding = settings_get_uint(block, "barpadding", loaded->values.bar.padding);
     loaded->values.bar.margin_x =
-        settings_get_int(block, "barmarginx", loaded->values.bar.margin_x);
+        (int)settings_get_bounded(block, "barmarginx", 0, INT_MAX, loaded->values.bar.margin_x);
     loaded->values.bar.margin_y =
-        settings_get_int(block, "barmarginy", loaded->values.bar.margin_y);
+        (int)settings_get_bounded(block, "barmarginy", 0, INT_MAX, loaded->values.bar.margin_y);
     loaded->values.bar.content_padding =
         settings_get_int(block, "barcontentpad", loaded->values.bar.content_padding);
     loaded->values.bar.section_gap =
@@ -527,10 +517,6 @@ static void settings_apply_bar(LoadedSettings* loaded, const struct scfg_block* 
     loaded->values.notifications.dot =
         settings_get_enum(block, "notification_dot", settings_notification_dots,
                           loaded->values.notifications.dot, "notification dot setting");
-    loaded->values.notifications.private_color = settings_get_hex(
-        block, "notification_privatecolor", loaded->values.notifications.private_color);
-    loaded->values.notifications.public_color = settings_get_hex(
-        block, "notification_publiccolor", loaded->values.notifications.public_color);
     loaded->values.runner.placeholder =
         settings_get_string(block, "runner_placeholder", loaded->values.runner.placeholder);
     loaded->values.runner.max_candidates =
@@ -539,8 +525,6 @@ static void settings_apply_bar(LoadedSettings* loaded, const struct scfg_block* 
         settings_get_uint(block, "runner_pillheight", loaded->values.runner.pill_height);
     loaded->values.runner.pill_padding =
         settings_get_uint(block, "runner_pillpadding", loaded->values.runner.pill_padding);
-    loaded->values.runner.pill_round = (float)fmin(
-        settings_get_number(block, "runner_pillround", loaded->values.runner.pill_round), 1);
     loaded->values.runner.fuzzy =
         settings_get_bool(block, "runner_fuzzy", loaded->values.runner.fuzzy);
     loaded->values.runner.icons =
@@ -593,12 +577,6 @@ static void settings_apply_opacity(LoadedSettings* loaded, const struct scfg_blo
         (float)settings_get_bounded(block, "opacity_unfocus", 0, 1, loaded->values.opacity.unfocus);
     loaded->values.opacity.decorations = (float)settings_get_bounded(
         block, "opacity_deco", 0, 1, loaded->values.opacity.decorations);
-    loaded->values.opacity.bar =
-        (float)settings_get_bounded(block, "opacity_bar", -1, 1, loaded->values.opacity.bar);
-    loaded->values.opacity.title =
-        (float)settings_get_bounded(block, "opacity_title", -1, 1, loaded->values.opacity.title);
-    loaded->values.opacity.border =
-        (float)settings_get_bounded(block, "opacity_border", -1, 1, loaded->values.opacity.border);
 #ifdef INTEGRATED_BACKGROUND
     loaded->values.opacity.type = settings_get_enum(block, "opacity_type", settings_opacity_kinds,
                                                     loaded->values.opacity.type, "kind of opacity");
@@ -671,15 +649,7 @@ static void settings_apply_input(LoadedSettings* loaded, const struct scfg_block
         block, "accel_profile", settings_accel_profiles, loaded->values.input.accel_profile,
         "acceleration profile");
     loaded->values.input.accel_speed =
-        settings_get_number(block, "accel_speed", loaded->values.input.accel_speed);
-    loaded->values.input.touchpad_natural_scrolling = settings_get_bool(
-        block, "touchpad_natural_scrolling", loaded->values.input.touchpad_natural_scrolling);
-    loaded->values.input.touchpad_accel_profile =
-        (enum libinput_config_accel_profile)settings_get_enum(
-            block, "touchpad_accel_profile", settings_accel_profiles,
-            loaded->values.input.touchpad_accel_profile, "acceleration profile");
-    loaded->values.input.touchpad_accel_speed = settings_get_number(
-        block, "touchpad_accel_speed", loaded->values.input.touchpad_accel_speed);
+        settings_get_bounded(block, "accel_speed", -1, 1, loaded->values.input.accel_speed);
     loaded->values.bindings.pinch_zoom_modifier =
         settings_get_mods(block, "pinchzoom_mod", loaded->values.bindings.pinch_zoom_modifier);
     loaded->values.input.tap_button_map = (enum libinput_config_tap_button_map)settings_get_enum(
