@@ -164,9 +164,9 @@ Borders, gaps and title bars.
 | `titleclose` | `true` | Show a close button on the title bar while the pointer is over it. |
 | `titleclosecolor` | <img src="../.forgejo/assets/color-ff5f57.svg" width="12" height="12"> `#ff5f57ff` | Color of the close button. |
 | `privatetitle` | `{app}` | Shown instead of the title of a private window in screen sharing (title bar, tabs and bar), in the runner and in the window list given to other apps. Your screen keeps the real title. `{app}` is replaced by the app id. |
-| `privatecolor` | <img src="../.forgejo/assets/color-9b59f6.svg" width="12" height="12"> `#9b59f6ff` | Color of the dot on a private window. |
+| `privatecolor` | <img src="../.forgejo/assets/color-9b59f6.svg" width="12" height="12"> `#9b59f6ff` | Color of the dot marking a private window or hidden notifications. |
 | `alwaysprivate` | `false` | Every window opens private and `toggleprivate` makes it public instead, marked by a dot in `publiccolor`. Changing it on reload resets all the open windows. |
-| `publiccolor` | <img src="../.forgejo/assets/color-5bc8f5.svg" width="12" height="12"> `#5bc8f5ff` | Color of the dot on a public window, with `alwaysprivate` on. |
+| `publiccolor` | <img src="../.forgejo/assets/color-5bc8f5.svg" width="12" height="12"> `#5bc8f5ff` | Color of the dot marking a public window with `alwaysprivate` on, or visible notifications. |
 | `movethreshold` | `4` | Pixels to drag a title bar before the window starts moving. |
 | `movesnap` | `12` | Distance in pixels at which a moved floating window sticks to an edge. `0` turns it off. |
 
@@ -259,8 +259,8 @@ them again. With `privatenotify` off they are shown, and the same action hides
 them.
 
 While they differ from `privatenotify`, a dot on one side of the free part of
-the bar says so: in `notification_publiccolor` when they are shown, in
-`notification_privatecolor` when they are hidden. It is sized like the tag dots
+the bar uses `publiccolor` when they are shown and `privatecolor` when they
+are hidden. It is sized like the tag dots
 and uses `bartagdotround`.
 
 | Setting | Default | Description |
@@ -274,8 +274,6 @@ and uses `bartagdotround`.
 | `notification_privatetext` | `G0wm is hiding this notification` | Shown to screen sharing instead of a hidden notification. Your screen keeps the real text. `{app}` is replaced by the name of the app that sent it. |
 | `notification_privatehide` | `false` | Leave a hidden notification out of screen sharing altogether, with no placeholder: it gets the bar as if there were no notification. |
 | `notification_dot` | `right` | Side of the free part of the bar where the dot goes: `left` or `right`. |
-| `notification_privatecolor` | `#00000000` | Color of the dot while the notifications are hidden, with `privatenotify` off. `#00000000` follows `privatecolor`. |
-| `notification_publiccolor` | `#00000000` | Color of the dot while the notifications are shown, with `privatenotify` on. `#00000000` follows `publiccolor`. |
 
 ### Runner
 

@@ -224,8 +224,6 @@ typedef struct {
     const char* private_text;
     int private_hide;
     int dot;
-    uint32_t private_color;
-    uint32_t public_color;
 } NotificationsSettings;
 
 typedef struct {

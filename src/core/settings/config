@@ -128,10 +128,6 @@ bar {
 	notification_privatehide false
 	# left or right of the free part of the bar
 	notification_dot right
-	# #00000000 follows privatecolor
-	notification_privatecolor #00000000
-	# #00000000 follows publiccolor
-	notification_publiccolor #00000000
 	# shown while nothing is typed
 	runner_placeholder Run...
 	# 0 for none

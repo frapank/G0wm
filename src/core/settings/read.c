@@ -517,10 +517,6 @@ static void settings_apply_bar(LoadedSettings* loaded, const struct scfg_block* 
     loaded->values.notifications.dot =
         settings_get_enum(block, "notification_dot", settings_notification_dots,
                           loaded->values.notifications.dot, "notification dot setting");
-    loaded->values.notifications.private_color = settings_get_hex(
-        block, "notification_privatecolor", loaded->values.notifications.private_color);
-    loaded->values.notifications.public_color = settings_get_hex(
-        block, "notification_publiccolor", loaded->values.notifications.public_color);
     loaded->values.runner.placeholder =
         settings_get_string(block, "runner_placeholder", loaded->values.runner.placeholder);
     loaded->values.runner.max_candidates =

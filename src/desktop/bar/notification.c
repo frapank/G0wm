@@ -427,14 +427,10 @@ bool bar_notification_private(void)
 /* the dot marks the notifications when they differ from notifications.private */
 bool bar_notification_private_dot(uint32_t* rgba)
 {
-    if (!bar_notification_private() == !settings->notifications.private)
+    const bool hidden = bar_notification_private();
+    if (hidden == (bool)settings->notifications.private)
         return false;
-    if (bar_notification_private())
-        *rgba = settings->notifications.private_color ? settings->notifications.private_color
-                                                      : settings->windows.private_color;
-    else
-        *rgba = settings->notifications.public_color ? settings->notifications.public_color
-                                                     : settings->windows.public_color;
+    *rgba = hidden ? settings->windows.private_color : settings->windows.public_color;
     return true;
 }
 

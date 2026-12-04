@@ -16,6 +16,8 @@
   `opacity_bar`, `opacity_title` and `opacity_border`.
 - Use `bartagdotround` for privacy dots and runner pills. Remove
   `privateround` and `runner_pillround`.
+- Notification privacy dots use `privatecolor` and `publiccolor`. Remove
+  `notification_privatecolor` and `notification_publiccolor`.
 
 ## 1.4.0 - 2026-11-28
 
