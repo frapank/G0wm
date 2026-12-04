@@ -23,6 +23,7 @@
 #include "core/util.h"
 #include "desktop/bar/bar.h"
 #include "desktop/bar/status.h"
+#include "desktop/bar/title.h"
 #include "desktop/notify/notify.h"
 #include "desktop/runner/calc.h"
 #include "desktop/runner/runner.h"
@@ -45,7 +46,7 @@ static struct wl_event_source* bar_pulse_timer;
 struct PillMask {
     int width, height;
     double radius;
-    bool hollow;
+    bool hollow, squircle;
     pixman_image_t* image;
 };
 static struct PillMask pill_masks[16];
@@ -96,14 +97,18 @@ static bool bar_visible(const Monitor* monitor)
 }
 
 /* whether (x, y) falls in a width by height box with corners of radius */
-static bool bar_in_pill(double x, double y, int width, int height, double radius)
+static bool bar_in_pill(double x, double y, int width, int height, double radius, bool squircle)
 {
     if (x > width || y > height)
         return false;
     radius = fmax(radius, 0);
-    const double outside_x = fmax(fmax(radius - x, x - (width - radius)), 0);
-    const double outside_y = fmax(fmax(radius - y, y - (height - radius)), 0);
-    return outside_x * outside_x + outside_y * outside_y <= radius * radius;
+    double outside_x = fmax(fmax(radius - x, x - (width - radius)), 0);
+    double outside_y = fmax(fmax(radius - y, y - (height - radius)), 0);
+    outside_x *= outside_x;
+    outside_y *= outside_y;
+    radius *= radius;
+    return squircle ? outside_x * outside_x + outside_y * outside_y <= radius * radius
+                    : outside_x + outside_y <= radius;
 }
 
 /* Antialiased rounded rectangle, blended over the buffer. hollow keeps a
@@ -117,6 +122,19 @@ void bar_draw_pill(Monitor* monitor,
                    bool hollow,
                    uint32_t rgba)
 {
+    bar_draw_rounded_rect(monitor, (struct wlr_box){ x, y, width, height }, radius, hollow, false,
+                          rgba);
+}
+
+void bar_draw_rounded_rect(Monitor* monitor,
+                           struct wlr_box box,
+                           double radius,
+                           bool hollow,
+                           bool squircle,
+                           uint32_t rgba)
+{
+    const int width = box.width;
+    const int height = box.height;
     if (width <= 0 || height <= 0)
         return;
     radius = fmin(fmax(radius, 0), fmin(width, height) / 2.0);
@@ -124,7 +142,7 @@ void bar_draw_pill(Monitor* monitor,
     for (size_t i = 0; i < LENGTH(pill_masks); i++) {
         const struct PillMask* entry = &pill_masks[i];
         if (entry->image && entry->width == width && entry->height == height &&
-            entry->radius == radius && entry->hollow == hollow) {
+            entry->radius == radius && entry->hollow == hollow && entry->squircle == squircle) {
             mask = entry->image;
             break;
         }
@@ -144,10 +162,11 @@ void bar_draw_pill(Monitor* monitor,
                     for (int sub_x = 0; sub_x < 4; sub_x++) {
                         const double sample_x = px + (sub_x + 0.5) / 4;
                         const double sample_y = py + (sub_y + 0.5) / 4;
-                        coverage += bar_in_pill(sample_x, sample_y, width, height, radius) &&
-                                    !(hollow && sample_x > 1 && sample_y > 1 &&
-                                      bar_in_pill(sample_x - 1, sample_y - 1, width - 2, height - 2,
-                                                  radius - 1));
+                        coverage +=
+                            bar_in_pill(sample_x, sample_y, width, height, radius, squircle) &&
+                            !(hollow && sample_x > 1 && sample_y > 1 &&
+                              bar_in_pill(sample_x - 1, sample_y - 1, width - 2, height - 2,
+                                          radius - 1, squircle));
                     }
                 data[py * stride + px] = (uint8_t)(coverage * 255 / 16);
             }
@@ -155,13 +174,13 @@ void bar_draw_pill(Monitor* monitor,
         struct PillMask* entry = &pill_masks[pill_mask_next++ % LENGTH(pill_masks)];
         if (entry->image)
             pixman_image_unref(entry->image);
-        *entry = (struct PillMask){ width, height, radius, hollow, mask };
+        *entry = (struct PillMask){ width, height, radius, hollow, squircle, mask };
     }
     const pixman_color_t color = convert_color(rgba);
     pixman_image_t* source = pixman_image_create_solid_fill(&color);
     if (source) {
         pixman_image_composite32(PIXMAN_OP_OVER, source, mask, monitor->draw_context->image, 0, 0,
-                                 0, 0, x, y, width, height);
+                                 0, 0, box.x, box.y, width, height);
         pixman_image_unref(source);
     }
 }
@@ -332,6 +351,7 @@ void bar_schedule_title_update(Monitor* monitor)
 
 void bar_finish(void)
 {
+    bar_title_reset();
     for (size_t i = 0; i < LENGTH(pill_masks); i++) {
         if (pill_masks[i].image)
             pixman_image_unref(pill_masks[i].image);

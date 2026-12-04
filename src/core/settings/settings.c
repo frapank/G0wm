@@ -496,6 +496,7 @@ static void settings_reload(const ActionArg*)
 
     if (!settings_load())
         return;
+    bar_title_reset();
 
     /* fewer tags than before would leave windows on bits nothing shows */
     Monitor* monitor;
@@ -542,4 +543,5 @@ static void settings_reload(const ActionArg*)
     notify_set_timeout(settings->notifications.timeout);
     runner_reload();
     bar_draw_all();
+    input_motion(0, nullptr, 0, 0, 0, 0);
 }

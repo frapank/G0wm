@@ -161,7 +161,10 @@ Borders, gaps and title bars.
 | `titlebar` | `true` | Show a title bar on the windows. Toggled with `toggletitlebar`. |
 | `titleheight` | `0` | Title bar height, as a multiple of the font height. `0` uses the font height plus 6 pixels. |
 | `titlecenter` | `true` | Center the title text. |
-| `titleclose` | `true` | Show a close button on the title bar while the pointer is over it. |
+| `titleclose` | `true` | Enable the close button on window title bars. Set to `false` to disable both the button and its click area. |
+| `titlecloseradius` | `-1` | Close button corner radius, in logical pixels. Negative values follow `cornerpx`, `0` gives square corners. The curve follows `cornerstyle`. |
+| `titlecloseproximity` | `8` | Distance from the button at which it appears, in logical pixels within its title bar. `0` requires hovering directly over the button. Click the button itself to close the window. |
+| `titleclosetimeout` | `250` | Milliseconds the button stays visible after the pointer leaves its reveal area. `0` hides it immediately. Revealing another button hides the previous one. |
 | `titleclosecolor` | <img src="../.forgejo/assets/color-ff5f57.svg" width="12" height="12"> `#ff5f57ff` | Color of the close button. |
 | `privatetitle` | `{app}` | Shown instead of the title of a private window in screen sharing (title bar, tabs and bar), in the runner and in the window list given to other apps. Your screen keeps the real title. `{app}` is replaced by the app id. |
 | `privatecolor` | <img src="../.forgejo/assets/color-9b59f6.svg" width="12" height="12"> `#9b59f6ff` | Color of the dot marking a private window or hidden notifications. |

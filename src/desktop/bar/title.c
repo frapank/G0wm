@@ -7,6 +7,7 @@
  */
 
 #include <drwl.h>
+#include <math.h>
 #include <stdint.h>
 #include <wayland-server-core.h>
 #include <wlr/types/wlr_buffer.h>
@@ -19,6 +20,7 @@
 #include "desktop/bar/title.h"
 #include "input/pointer.h"
 #include "internal.h"
+#include "output/lock.h"
 #include "output/monitor.h"
 #include "output/privacy.h"
 #include "render/buffer.h"
@@ -27,7 +29,8 @@
 #include "window/layout.h"
 
 /* variables */
-static WindowClient* bar_hovered; /* whose close button is under the pointer */
+static WindowClient* bar_close_visible;
+static struct wl_event_source* bar_close_timer;
 
 /* function implementations */
 /* the top tab, or the focused client */
@@ -41,16 +44,14 @@ static int bar_title_selected(WindowClient* client)
                           : client_top(monitor));
 }
 
-/* x of the close button, bar_width without one */
-static int bar_title_close_x(WindowClient* client, int bar_width, int* button_size)
+/* x marks the end of the space for the title */
+static struct wlr_box bar_title_close_box(Monitor* monitor, int width, int height)
 {
-    Monitor* monitor = client->monitor;
-
-    *button_size = MAX(monitor->draw_context->font->height * 3 / 5, 4);
-    if (!settings->windows.title_close)
-        return bar_width;
-    const int button_x = bar_width - monitor->draw_context->font->height / 2 - *button_size;
-    return button_x > bar_width / 2 ? button_x : bar_width;
+    const int size = MIN(MAX(monitor->draw_context->font->height * 3 / 5, 4), height);
+    const int x = width - monitor->draw_context->font->height / 2 - size;
+    if (!settings->windows.title_close || x <= width / 2)
+        return (struct wlr_box){ .x = width };
+    return (struct wlr_box){ x, (height - size) / 2, size, size };
 }
 
 /* draws the title bar of client into buffer */
@@ -69,8 +70,7 @@ static void bar_paint_title_bar(WindowClient* client, RenderBuffer* buffer, int 
                        client->title_width < client->geometry.width - 2 * (int)client->border_width;
     const uint32_t foreground = settings_scheme(scheme_index)[ColFg];
     const char* title = for_sharing ? privacy_share_title(client) : client_get_title(client);
-    int close_button_size;
-    const int close_button_x = bar_title_close_x(client, buffer_width, &close_button_size);
+    const struct wlr_box button = bar_title_close_box(monitor, buffer_width, buffer_height);
     const int dot_size = MAX(monitor->draw_context->font->height / 3, 3);
 
     uint32_t private_dot_color;
@@ -81,18 +81,18 @@ static void bar_paint_title_bar(WindowClient* client, RenderBuffer* buffer, int 
     if (settings->windows.title_center) {
         const int text_width = (int)drwl_font_getwidth(monitor->draw_context, title);
         text_start = MAX(MIN((buffer_width - text_width) / 2,
-                             close_button_x - monitor->draw_context->font->height / 2 - text_width),
+                             button.x - monitor->draw_context->font->height / 2 - text_width),
                          text_start);
     }
 
     drwl_setimage(monitor->draw_context, buffer->image);
     drwl_setscheme(monitor->draw_context,
                    for_sharing ? bar_opaque_scheme(scheme_index) : settings_scheme(scheme_index));
-    if (close_button_x > text_start) {
-        drwl_text(monitor->draw_context, 0, 0, close_button_x, buffer_height, text_start, title, 0);
-        if (close_button_x < buffer_width)
-            drwl_rect(monitor->draw_context, close_button_x, 0, buffer_width - close_button_x,
-                      buffer_height, 1, 1);
+    if (button.x > text_start) {
+        drwl_text(monitor->draw_context, 0, 0, button.x, buffer_height, text_start, title, 0);
+        if (button.x < buffer_width)
+            drwl_rect(monitor->draw_context, button.x, 0, buffer_width - button.x, buffer_height, 1,
+                      1);
     } else {
         drwl_rect(monitor->draw_context, 0, 0, buffer_width, buffer_height, 1, 1);
     }
@@ -109,10 +109,14 @@ static void bar_paint_title_bar(WindowClient* client, RenderBuffer* buffer, int 
         bar_draw_pill(monitor, 0, buffer_height / 4, (int)MAX(monitor->wlr_output->scale, 1),
                       buffer_height - buffer_height / 2, 0, 0,
                       bar_fade(settings->look.colors[COLOR_SCHEME_TITLE][ColFg]));
-    if (close_button_x < buffer_width && client == bar_hovered)
-        bar_draw_pill(monitor, close_button_x, (buffer_height - close_button_size) / 2,
-                      close_button_size, close_button_size, close_button_size / 2.0, 0,
-                      settings->windows.title_close_color);
+    if (button.width && client == bar_close_visible) {
+        const double radius = settings->windows.title_close_radius < 0
+                                  ? (double)settings->windows.corner_radius
+                                  : settings->windows.title_close_radius;
+        bar_draw_rounded_rect(monitor, button, radius * monitor->wlr_output->scale, false,
+                              settings->windows.corner_style == CORNER_STYLE_SQUIRCLE,
+                              settings->windows.title_close_color);
+    }
 }
 
 /* Renders the client's own title bar. In the tabbed layout every client of the
@@ -129,6 +133,7 @@ void bar_draw_title_bar(WindowClient* client)
     bar_place_title_bar(client);
     if (!monitor || !settings->windows.title_bar || client->is_fullscreen ||
         client->title_width <= 0 || !client->scene->node.enabled) {
+        bar_title_forget(client);
         wlr_scene_node_set_enabled(&client->title_scene_buffer->node, 0);
         return;
     }
@@ -158,46 +163,45 @@ void bar_draw_title_bar(WindowClient* client)
     wlr_buffer_unlock(&buffer->base);
 }
 
-/* whether (pointer_x, pointer_y) is on client's close button */
-static int bar_on_close_button(WindowClient* client, double pointer_x, double pointer_y)
+static bool bar_title_position(WindowClient* client, double* x, double* y)
 {
-    Monitor* monitor = client->monitor;
+    struct wlr_scene_buffer* title = client->title_scene_buffer;
+    int title_x, title_y;
 
-    if (!monitor || !client->title_scene_buffer || !client->title_scene_buffer->node.enabled)
-        return 0;
-    const double buffer_x =
-        (pointer_x - client->geometry.x - client->border_width - client->title_x) *
-        monitor->wlr_output->scale;
-    const double buffer_y =
-        (pointer_y - client->geometry.y - client->border_width) * monitor->wlr_output->scale;
-    int close_button_size;
-    const int close_button_x =
-        bar_title_close_x(client, client->title_buffer_width_px, &close_button_size);
-    return close_button_x < client->title_buffer_width_px && buffer_y >= 0 &&
-           buffer_y < monitor->titlebar_metrics.height_px &&
-           buffer_x >= close_button_x - monitor->draw_context->font->height / 2 &&
-           buffer_x < client->title_buffer_width_px;
+    if (!client->monitor || !title || !wlr_scene_node_coords(&title->node, &title_x, &title_y))
+        return false;
+    *x -= title_x;
+    *y -= title_y;
+    return *x >= 0 && *x < title->dst_width && *y >= 0 && *y < title->dst_height;
 }
 
-/* whether (pointer_x, pointer_y) is on client's title bar */
+static bool bar_near_close_button(WindowClient* client, double x, double y, double proximity)
+{
+    if (!settings->windows.title_close || !bar_title_position(client, &x, &y))
+        return false;
+    const int width = client->title_buffer_width_px;
+    const int height = client->monitor->titlebar_metrics.height_px;
+    const struct wlr_box button = bar_title_close_box(client->monitor, width, height);
+    if (!button.width)
+        return false;
+
+    const double scale_x = (double)client->title_scene_buffer->dst_width / width;
+    const double scale_y = (double)client->title_scene_buffer->dst_height / height;
+    const double dx =
+        fmax(fmax(button.x * scale_x - x, x - (button.x + button.width) * scale_x), 0);
+    const double dy =
+        fmax(fmax(button.y * scale_y - y, y - (button.y + button.height) * scale_y), 0);
+    return dx * dx + dy * dy <= proximity * proximity;
+}
+
 int bar_on_title_bar(WindowClient* client, double pointer_x, double pointer_y)
 {
-    Monitor* monitor = client->monitor;
-
-    if (!monitor || !client->title_scene_buffer || !client->title_scene_buffer->node.enabled)
-        return 0;
-    const double buffer_x =
-        (pointer_x - client->geometry.x - client->border_width - client->title_x) *
-        monitor->wlr_output->scale;
-    const double buffer_y =
-        (pointer_y - client->geometry.y - client->border_width) * monitor->wlr_output->scale;
-    return buffer_x >= 0 && buffer_x < client->title_buffer_width_px && buffer_y >= 0 &&
-           buffer_y < monitor->titlebar_metrics.height_px;
+    return bar_title_position(client, &pointer_x, &pointer_y);
 }
 
 int bar_title_click(WindowClient* client, double pointer_x, double pointer_y)
 {
-    if (bar_on_close_button(client, pointer_x, pointer_y))
+    if (bar_near_close_button(client, pointer_x, pointer_y, 0))
         client_send_close(client);
     else if (bar_on_title_bar(client, pointer_x, pointer_y))
         input_title_grab(client);
@@ -206,20 +210,56 @@ int bar_title_click(WindowClient* client, double pointer_x, double pointer_y)
     return 1;
 }
 
+void bar_title_reset(void)
+{
+    if (bar_close_timer)
+        wl_event_source_remove(bar_close_timer);
+    bar_close_timer = nullptr;
+    bar_close_visible = nullptr;
+}
+
+void bar_title_forget(WindowClient* client)
+{
+    if (client == bar_close_visible)
+        bar_title_reset();
+}
+
+static void bar_title_show_close(WindowClient* client)
+{
+    WindowClient* previous = bar_close_visible;
+
+    bar_title_reset();
+    bar_close_visible = client;
+    if (previous == client)
+        return;
+    if (previous)
+        bar_draw_title_bar(previous);
+    if (client)
+        bar_draw_title_bar(client);
+}
+
+static int bar_title_hide_close(void*)
+{
+    bar_title_show_close(nullptr);
+    return 0;
+}
+
 void bar_title_hover(WindowClient* client, double pointer_x, double pointer_y)
 {
-    WindowClient* now_hovered =
-        client && bar_on_close_button(client, pointer_x, pointer_y) ? client : nullptr;
-    WindowClient* previously_hovered = bar_hovered;
-
-    if (now_hovered == previously_hovered)
-        return;
-    bar_hovered = now_hovered;
-    /* previously_hovered may be gone */
-    WindowClient* other_client;
-    wl_list_for_each(other_client, &clients, link) {
-        if (other_client == previously_hovered || other_client == now_hovered)
-            bar_draw_title_bar(other_client);
+    if (client && bar_near_close_button(client, pointer_x, pointer_y,
+                                        settings->windows.title_close_proximity)) {
+        bar_title_show_close(client);
+    } else if (bar_close_visible) {
+        if (settings->windows.title_close && !lock_active &&
+            settings->windows.title_close_timeout) {
+            if (bar_close_timer)
+                return;
+            bar_close_timer = wl_event_loop_add_timer(event_loop, bar_title_hide_close, nullptr);
+            if (bar_close_timer && wl_event_source_timer_update(
+                                       bar_close_timer, settings->windows.title_close_timeout) == 0)
+                return;
+        }
+        bar_title_show_close(nullptr);
     }
 }
 
@@ -276,6 +316,8 @@ void bar_toggle_title_bars(const ActionArg*)
 {
 
     settings->windows.title_bar = !settings->windows.title_bar;
+    if (!settings->windows.title_bar)
+        bar_title_reset();
 
     Monitor* monitor;
     wl_list_for_each(monitor, &monitors, link)

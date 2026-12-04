@@ -9,6 +9,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <wlr/util/box.h>
 
 #include "core/g0wm.h"
 #include "desktop/notify/notify.h"
@@ -24,6 +25,12 @@ void bar_draw_pill(Monitor* monitor,
                    double radius,
                    bool hollow,
                    uint32_t rgba);
+void bar_draw_rounded_rect(Monitor* monitor,
+                           struct wlr_box box,
+                           double radius,
+                           bool hollow,
+                           bool squircle,
+                           uint32_t rgba);
 uint32_t bar_fade(uint32_t rgba);
 bool bar_private_dot(const WindowClient* client, uint32_t* rgba);
 double bar_dot_radius(int diameter);

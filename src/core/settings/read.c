@@ -422,6 +422,12 @@ static void settings_apply_windows(LoadedSettings* loaded, const struct scfg_blo
         settings_get_bool(block, "titlecenter", loaded->values.windows.title_center);
     loaded->values.windows.title_close =
         settings_get_bool(block, "titleclose", loaded->values.windows.title_close);
+    loaded->values.windows.title_close_radius =
+        settings_get_int(block, "titlecloseradius", loaded->values.windows.title_close_radius);
+    loaded->values.windows.title_close_proximity = (int)settings_get_bounded(
+        block, "titlecloseproximity", 0, INT_MAX, loaded->values.windows.title_close_proximity);
+    loaded->values.windows.title_close_timeout = (int)settings_get_bounded(
+        block, "titleclosetimeout", 0, INT_MAX, loaded->values.windows.title_close_timeout);
     loaded->values.windows.title_close_color =
         settings_get_hex(block, "titleclosecolor", loaded->values.windows.title_close_color);
     loaded->values.windows.private_color =
