@@ -449,7 +449,7 @@ int bar_margin_x(const Monitor* monitor)
 int bar_margin_y(const Monitor* monitor)
 {
     return MIN(settings->bar.margin_y,
-               MAX(0, monitor->geometry.height - monitor->bar_metrics.logical_height));
+               MAX(0, monitor->geometry.height - monitor->bar_metrics.logical_height - 1));
 }
 
 int bar_section_gap(const Monitor* monitor)
@@ -475,7 +475,6 @@ static void bar_draw_gap(Monitor* monitor, int x, int width)
 /* shared with input_bar_click() */
 int bar_tag_width(Monitor* monitor, Monitor* target, uint32_t tag)
 {
-
     int dot_size;
     int dot_lead;
     int dot_width;
@@ -826,22 +825,33 @@ void bar_update(Monitor* monitor)
     const int padding_px = (int)fmin(margin_px, MAX(0, (output_w - 1) / 2));
     monitor->bar_metrics.width_px = MAX(1, output_w - 2 * padding_px);
     monitor->bar_metrics.logical_width =
-        (int)((float)monitor->bar_metrics.width_px / monitor->wlr_output->scale);
+        MAX(1, (int)((float)monitor->bar_metrics.width_px / monitor->wlr_output->scale));
 
     wlr_scene_node_set_enabled(&monitor->bar_scene_buffer->node, bar_visible(monitor));
 
     buffer_pool_drop(monitor->bar_buffer_pool, LENGTH(monitor->bar_buffer_pool));
     buffer_pool_drop(monitor->capture_buffer_pool, LENGTH(monitor->capture_buffer_pool));
 
-    if (monitor->bar_metrics.scale == monitor->wlr_output->scale && monitor->draw_context)
-        return;
-
-    drwl_font_destroy(monitor->draw_context->font);
+    const float scale = monitor->wlr_output->scale;
+    const bool update_font = monitor->bar_metrics.scale != scale;
     char font_attrs[12];
-    snprintf(font_attrs, sizeof(font_attrs), "dpi=%.2f", 96. * monitor->wlr_output->scale);
-    if (!(drwl_font_create(monitor->draw_context, settings->look.font_count, settings->look.fonts,
-                           font_attrs)))
-        util_die("Could not load font");
+    if (update_font) {
+        drwl_font_destroy(monitor->draw_context->font);
+        snprintf(font_attrs, sizeof(font_attrs), "dpi=%.2f", 96. * scale);
+        if (!drwl_font_create(monitor->draw_context, settings->look.font_count,
+                              settings->look.fonts, font_attrs))
+            util_die("Could not load font");
+    }
+
+    const int font_height = monitor->draw_context->font->height;
+    const double title_height = settings->windows.title_height > 0
+                                    ? round((double)font_height * settings->windows.title_height)
+                                    : font_height + 6.0;
+    monitor->titlebar_metrics.height_px = (int)fmax(font_height, fmin(output_h, title_height));
+    monitor->titlebar_metrics.logical_height =
+        (int)((float)monitor->titlebar_metrics.height_px / monitor->wlr_output->scale);
+    if (!update_font)
+        return;
 
     monitor->bar_metrics.scale = monitor->wlr_output->scale;
     monitor->horizontal_padding =
@@ -857,13 +867,6 @@ void bar_update(Monitor* monitor)
                 monitor->draw_context->font->height);
     monitor->bar_metrics.logical_height =
         (int)((float)monitor->bar_metrics.height_px / monitor->wlr_output->scale);
-    const int font_height = monitor->draw_context->font->height;
-    const double title_height = settings->windows.title_height > 0
-                                    ? round((double)font_height * settings->windows.title_height)
-                                    : font_height + 6.0;
-    monitor->titlebar_metrics.height_px = (int)fmax(font_height, fmin(output_h, title_height));
-    monitor->titlebar_metrics.logical_height =
-        (int)((float)monitor->titlebar_metrics.height_px / monitor->wlr_output->scale);
 
     if (settings->bar.enabled && settings->systray.enabled && tray_watcher.running) {
         if (monitor->tray)
