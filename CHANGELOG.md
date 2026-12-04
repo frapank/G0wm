@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Config changes
+
+- Replace `titlepadding` with `titleheight`, a multiple of the font height.
+  Use `0` for the previous default of 6 pixels of padding.
+
 ## 1.4.0 - 2026-11-28
 
 ### Added

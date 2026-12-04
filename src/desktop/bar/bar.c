@@ -892,13 +892,11 @@ void bar_update(Monitor* monitor)
                 monitor->draw_context->font->height);
     monitor->bar_metrics.logical_height =
         (int)((float)monitor->bar_metrics.height_px / monitor->wlr_output->scale);
-    monitor->titlebar_metrics.height_px =
-        monitor->draw_context->font->height + (int)settings->windows.title_padding;
-    if (settings->windows.title_height > 0)
-        monitor->titlebar_metrics.height_px =
-            MAX((int)((float)monitor->draw_context->font->height * settings->windows.title_height +
-                      0.5f),
-                monitor->draw_context->font->height);
+    const int font_height = monitor->draw_context->font->height;
+    const double title_height = settings->windows.title_height > 0
+                                    ? round((double)font_height * settings->windows.title_height)
+                                    : font_height + 6.0;
+    monitor->titlebar_metrics.height_px = (int)fmax(font_height, fmin(output_h, title_height));
     monitor->titlebar_metrics.logical_height =
         (int)((float)monitor->titlebar_metrics.height_px / monitor->wlr_output->scale);
 

@@ -50,8 +50,7 @@ windows {
 	gappx_outer -1
 	smartgaps false
 	titlebar true
-	titlepadding 6
-	# times the font height, 0 follows titlepadding
+	# times the font height, 0 for automatic
 	titleheight 0
 	titlecenter true
 	# shown with the pointer over it

@@ -159,8 +159,7 @@ Borders, gaps and title bars.
 | `gappx_outer` | `-1` | Gap along the screen edges, in pixels. Below `0` it follows `gappx`. |
 | `smartgaps` | `false` | No gaps when there is only one window. |
 | `titlebar` | `true` | Show a title bar on the windows. Toggled with `toggletitlebar`. |
-| `titlepadding` | `6` | Extra height of the title bar, in pixels. |
-| `titleheight` | `0` | Title bar height, as a multiple of the font height. `0` uses `titlepadding`. |
+| `titleheight` | `0` | Title bar height, as a multiple of the font height. `0` uses the font height plus 6 pixels. |
 | `titlecenter` | `true` | Center the title text. |
 | `titleclose` | `true` | Show a close button on the title bar while the pointer is over it. |
 | `titleclosecolor` | <img src="../.forgejo/assets/color-ff5f57.svg" width="12" height="12"> `#ff5f57ff` | Color of the close button. |
