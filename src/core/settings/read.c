@@ -426,8 +426,6 @@ static void settings_apply_windows(LoadedSettings* loaded, const struct scfg_blo
         settings_get_hex(block, "titleclosecolor", loaded->values.windows.title_close_color);
     loaded->values.windows.private_color =
         settings_get_hex(block, "privatecolor", loaded->values.windows.private_color);
-    loaded->values.windows.private_round = (float)fmin(
-        settings_get_number(block, "privateround", loaded->values.windows.private_round), 1);
     loaded->values.windows.always_private =
         settings_get_bool(block, "alwaysprivate", loaded->values.windows.always_private);
     loaded->values.windows.public_color =
@@ -531,8 +529,6 @@ static void settings_apply_bar(LoadedSettings* loaded, const struct scfg_block* 
         settings_get_uint(block, "runner_pillheight", loaded->values.runner.pill_height);
     loaded->values.runner.pill_padding =
         settings_get_uint(block, "runner_pillpadding", loaded->values.runner.pill_padding);
-    loaded->values.runner.pill_round = (float)fmin(
-        settings_get_number(block, "runner_pillround", loaded->values.runner.pill_round), 1);
     loaded->values.runner.fuzzy =
         settings_get_bool(block, "runner_fuzzy", loaded->values.runner.fuzzy);
     loaded->values.runner.icons =

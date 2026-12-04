@@ -26,7 +26,7 @@ void bar_draw_pill(Monitor* monitor,
                    uint32_t rgba);
 uint32_t bar_fade(uint32_t rgba);
 bool bar_private_dot(const WindowClient* client, uint32_t* rgba);
-double bar_private_radius(int diameter);
+double bar_dot_radius(int diameter);
 uint32_t* bar_opaque_scheme(int scheme);
 RenderBuffer* bar_share_buffer(RenderBuffer** pool, int width, int height);
 void bar_draw_title_bar(WindowClient* client);

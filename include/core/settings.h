@@ -164,7 +164,6 @@ typedef struct {
     int title_close;
     uint32_t title_close_color;
     uint32_t private_color;
-    float private_round;
     int always_private;
     uint32_t public_color;
     const char* private_title;
@@ -234,7 +233,6 @@ typedef struct {
     unsigned int max_candidates;
     unsigned int pill_height;
     unsigned int pill_padding;
-    float pill_round;
     int fuzzy;
     int icons;
     unsigned int icon_size;

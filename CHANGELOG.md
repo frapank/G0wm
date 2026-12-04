@@ -14,6 +14,8 @@
   each gap that was omitted or negative.
 - Use `opacity_deco` for the bar, title bars and borders. Remove
   `opacity_bar`, `opacity_title` and `opacity_border`.
+- Use `bartagdotround` for privacy dots and runner pills. Remove
+  `privateround` and `runner_pillround`.
 
 ## 1.4.0 - 2026-11-28
 

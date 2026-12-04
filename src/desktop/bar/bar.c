@@ -181,11 +181,9 @@ bool bar_private_dot(const WindowClient* client, uint32_t* rgba)
     return true;
 }
 
-double bar_private_radius(int diameter)
+double bar_dot_radius(int diameter)
 {
-    return diameter / 2.0 *
-           (settings->windows.private_round < 0 ? settings->bar.tag_dot_round
-                                                : settings->windows.private_round);
+    return diameter / 2.0 * settings->bar.tag_dot_round;
 }
 
 /* scheme with an opaque background */
@@ -263,8 +261,7 @@ static bool bar_draw_urgent(Monitor* monitor,
     Img* previous = monitor->draw_context->image;
     drwl_setimage(monitor->draw_context, buffer->image);
     memset(buffer->pixels, 0, (size_t)width * (size_t)height * sizeof(uint32_t));
-    bar_draw_pill(monitor, 0, 0, width, height, height / 2.0 * settings->bar.tag_dot_round, false,
-                  color);
+    bar_draw_pill(monitor, 0, 0, width, height, bar_dot_radius(height), false, color);
     drwl_setimage(monitor->draw_context, previous);
     buffer_apply(node, buffer);
     wlr_buffer_unlock(&buffer->base);
@@ -390,7 +387,7 @@ static int bar_draw_notification_dot(Monitor* monitor, int x, int free_width)
     drwl_rect(monitor->draw_context, x, 0, width, monitor->bar_metrics.height_px, 1, 1);
     bar_draw_pill(monitor, x + monitor->horizontal_padding / 2,
                   (monitor->bar_metrics.height_px - dot_size) / 2, dot_size, dot_size,
-                  bar_private_radius(dot_size), false, dot_color);
+                  bar_dot_radius(dot_size), false, dot_color);
     return width;
 }
 
@@ -406,7 +403,7 @@ static void bar_draw_window_title(Monitor* monitor,
     const int box_size = monitor->draw_context->font->height / 6 + 2;
     const int box_y =
         (monitor->bar_metrics.height_px - monitor->draw_context->font->height) / 2 + box_inset;
-    const double box_radius = box_size / 2.0 * settings->bar.tag_dot_round;
+    const double box_radius = bar_dot_radius(box_size);
     const int scheme = selected ? COLOR_SCHEME_SELECTED : COLOR_SCHEME_BAR;
 
     drwl_setscheme(monitor->draw_context,
@@ -420,7 +417,7 @@ static void bar_draw_window_title(Monitor* monitor,
     uint32_t dot_color;
     if (bar_private_dot(client, &dot_color))
         bar_draw_pill(monitor, x + box_inset + (client->is_floating ? box_size + box_inset : 0),
-                      box_y, box_size, box_size, bar_private_radius(box_size), false, dot_color);
+                      box_y, box_size, box_size, bar_dot_radius(box_size), false, dot_color);
 }
 
 /* What screen sharing gets in place of a private notification: a placeholder,
@@ -600,8 +597,8 @@ static void bar_draw_contents(Monitor* monitor, bool draw_titles)
             pulsing = true;
         }
         if (!overlay)
-            bar_draw_pill(monitor, dot_x, dot_y, dot_width, dot_size,
-                          dot_size / 2.0 * settings->bar.tag_dot_round, false, color);
+            bar_draw_pill(monitor, dot_x, dot_y, dot_width, dot_size, bar_dot_radius(dot_size),
+                          false, color);
         cur_x += tag_w;
     }
     monitor->bar_pulsing = pulsing;

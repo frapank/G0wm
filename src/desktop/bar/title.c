@@ -99,8 +99,8 @@ static void bar_paint_title_bar(WindowClient* client, RenderBuffer* buffer, int 
 
     if (has_private_dot)
         bar_draw_pill(monitor, text_start - dot_size - monitor->draw_context->font->height / 3,
-                      (buffer_height - dot_size) / 2, dot_size, dot_size,
-                      bar_private_radius(dot_size), 0, private_dot_color);
+                      (buffer_height - dot_size) / 2, dot_size, dot_size, bar_dot_radius(dot_size),
+                      0, private_dot_color);
     if (client->is_floating)
         bar_draw_pill(
             monitor, text_start - dot_count * (dot_size + monitor->draw_context->font->height / 3),
