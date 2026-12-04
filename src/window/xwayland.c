@@ -100,13 +100,13 @@ static void xwayland_handle_request_configure(struct wl_listener* listener, void
 
     if (client->is_floating && client != input_grab_client) {
         const int title_height = bar_title_height(client);
-        client_resize(
-            client,
-            (struct wlr_box){ .x = event->x - client->border_width,
-                              .y = event->y - client->border_width - title_height,
-                              .width = event->width + client->border_width * 2,
-                              .height = event->height + client->border_width * 2 + title_height },
-            0);
+        struct wlr_box geometry = { .x = event->x - client->border_width,
+                                    .y = event->y - client->border_width - title_height,
+                                    .width = event->width + client->border_width * 2,
+                                    .height =
+                                        event->height + client->border_width * 2 + title_height };
+        client_constrain_floating(client, &geometry);
+        client_resize(client, geometry, 0);
     } else {
         layout_arrange(client->monitor);
         /* a request left alone still gets an answer, ICCCM 4.1.5 */

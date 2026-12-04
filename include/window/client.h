@@ -55,12 +55,14 @@ struct WindowClient {
     struct wlr_scene_rect* border_rects[4];     /* top, bottom, left, right */
     struct wlr_scene_buffer* corner_buffers[4]; /* tl, tr, bl, br */
     struct wlr_scene_tree* scene_surface;
+    struct wlr_scene_tree* popup_tree;
     struct wl_list link;
     struct wl_list focus_link;
     /* in unmanaged_clients while mapped as unmanaged, not in clients */
     struct wl_list unmanaged_link;
     struct wlr_box geometry; /* layout-relative, includes border */
     struct wlr_box scene_geometry;
+    struct wlr_box surface_geometry; /* last committed xdg window geometry */
     bool scene_geometry_pending;
     bool resize_timed_out;
     bool map_geometry_initialized;
@@ -137,6 +139,7 @@ struct WindowClient {
 
 void client_activate(WindowClient* client);
 void client_apply_private_rules(WindowClient* client);
+void client_constrain_floating(WindowClient* client, struct wlr_box* geometry);
 void client_handle_new_decoration(struct wl_listener*, void* data);
 void client_handle_new_toplevel(struct wl_listener*, void* data);
 void client_handle_new_popup(struct wl_listener*, void* data);

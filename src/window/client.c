@@ -42,19 +42,21 @@
 
 constexpr int MAPWAIT_MS = 200; /* longest a new client may take to fit its tile */
 
-/* a popup is placed on its first commit, or forgotten if it goes first */
 typedef struct {
     struct wl_listener commit;
     struct wl_listener destroy;
-} PopupWait;
+    struct wl_listener reposition;
+    struct wlr_xdg_popup* popup;
+} ClientPopup;
 
 /* function declarations */
 static void client_apply_bounds(WindowClient* client, struct wlr_box* bbox);
 static void client_apply_rules(WindowClient* client);
+static void client_configure_bounds(WindowClient* client, struct wlr_box geometry, bool floating);
 static void client_handle_commit(struct wl_listener* listener, void*);
 static void client_handle_popup_commit(struct wl_listener* listener, void* data);
 static void client_handle_popup_destroy(struct wl_listener* listener, void*);
-static void client_popup_forget(PopupWait* wait);
+static void client_handle_popup_reposition(struct wl_listener* listener, void*);
 static void client_handle_decoration_destroy(struct wl_listener* listener, void*);
 static void client_handle_request_maximize(struct wl_listener* listener, void*);
 static int client_map_wait_done(void* data);
@@ -92,6 +94,16 @@ static void client_apply_bounds(WindowClient* client, struct wlr_box* bbox)
         client->geometry.x = bbox->x;
     if (client->geometry.y + client->geometry.height <= bbox->y)
         client->geometry.y = bbox->y;
+}
+
+void client_constrain_floating(WindowClient* client, struct wlr_box* geometry)
+{
+    const struct wlr_box* area = &client->monitor->usable_area;
+
+    geometry->width = MIN(geometry->width, area->width);
+    geometry->height = MIN(geometry->height, area->height);
+    geometry->x = MAX(area->x, MIN(geometry->x, area->x + area->width - geometry->width));
+    geometry->y = MAX(area->y, MIN(geometry->y, area->y + area->height - geometry->height));
 }
 
 static void client_apply_rules(WindowClient* client)
@@ -143,6 +155,18 @@ static void client_apply_rules(WindowClient* client)
 
     client->is_floating |= client_is_float_type(client);
     client_set_monitor(client, monitor, newtags);
+}
+
+static void client_configure_bounds(WindowClient* client, struct wlr_box geometry, bool floating)
+{
+    if (floating && client->monitor) {
+        const struct wlr_box* area = &client->monitor->usable_area;
+        const int border = 2 * (int)client->border_width;
+        client_set_bounds(client, MAX(1, area->width - border),
+                          MAX(1, area->height - border - bar_title_height(client)));
+    } else {
+        client_set_bounds(client, geometry.width, geometry.height);
+    }
 }
 
 /* a title taken after the map can still make a window private, never public */
@@ -206,69 +230,107 @@ static void client_handle_commit(struct wl_listener* listener, void*)
             client_set_tiled(client,
                              WLR_EDGE_TOP | WLR_EDGE_BOTTOM | WLR_EDGE_LEFT | WLR_EDGE_RIGHT);
         }
-        client_set_bounds(client, geometry.width, geometry.height);
+        client_configure_bounds(client, geometry,
+                                client->is_floating && !client_wants_fullscreen(client));
         wlr_xdg_toplevel_set_size(client->surface.xdg->toplevel, geometry.width, geometry.height);
         client_set_monitor(client, nullptr, 0);
         return;
     }
 
-    client_resize(client, client->geometry, (client->is_floating && !client->is_fullscreen));
+    if (!client->monitor || !client_surface(client)->mapped)
+        return;
+
+    const bool floating = client->is_floating && !client->is_fullscreen;
+    struct wlr_box geometry = client->geometry;
+    const struct wlr_box surface_geometry = client->surface.xdg->geometry;
+    const uint32_t serial = client->surface.xdg->current.configure_serial;
+    const int border = 2 * (int)client->border_width;
+    const int title_height = bar_title_height(client);
+    /* A configure that repeats the current size need not hold up client resizing. */
+    const bool waiting_for_size =
+        client->pending_resize_serial > serial &&
+        (geometry.width != client->surface_geometry.width + border ||
+         geometry.height != client->surface_geometry.height + border + title_height);
+    if (floating && !waiting_for_size && client != input_grab_client &&
+        (surface_geometry.width != client->surface_geometry.width ||
+         surface_geometry.height != client->surface_geometry.height)) {
+        geometry.width = surface_geometry.width + border;
+        geometry.height = surface_geometry.height + border + title_height;
+        client_constrain_floating(client, &geometry);
+    }
+    client->surface_geometry = surface_geometry;
+    client_resize(client, geometry, floating);
 
     /* mark a pending resize as completed */
-    if (client->pending_resize_serial &&
-        client->pending_resize_serial <= client->surface.xdg->current.configure_serial)
+    if (client->pending_resize_serial && client->pending_resize_serial <= serial)
         client->pending_resize_serial = 0;
 
     if (client->monitor && client->monitor->layout_pending)
         wlr_output_schedule_frame(client->monitor->wlr_output);
 }
 
-static void client_handle_popup_commit(struct wl_listener* listener, void* data)
+static void client_place_popup(struct wlr_xdg_popup* popup, bool initial)
 {
-    PopupWait* wait = wl_container_of(listener, wait, commit);
-    struct wlr_surface* surface = data;
-    struct wlr_xdg_popup* popup = wlr_xdg_popup_try_from_wlr_surface(surface);
     LayerSurface* layer_surface = nullptr;
     WindowClient* client = nullptr;
-    int type = -1;
 
-    if (!popup->base->initial_commit)
+    if (!popup->parent || client_from_surface(popup->base->surface, &client, &layer_surface) < 0)
         return;
-    /* the listeners must be gone by the time the surface is */
-    client_popup_forget(wait);
 
-    type = client_from_surface(popup->base->surface, &client, &layer_surface);
-    if (!popup->parent || type < 0)
-        return;
-    /* The parent may have been unmapped in the meantime, dropping its scene
-     * tree; there is nothing to parent the popup to. */
-    if (!popup->parent->data) {
-        wlr_xdg_popup_destroy(popup);
+    Monitor* monitor = layer_surface ? layer_surface->monitor : client->monitor;
+    struct wlr_scene_tree* parent = popup->parent->data;
+    if (client && popup->parent == client_surface(client))
+        parent = client->popup_tree;
+    if (!monitor || !parent || (client && !client->popup_tree)) {
+        if (initial)
+            wlr_xdg_popup_destroy(popup);
         return;
     }
-    popup->base->surface->data = wlr_scene_xdg_surface_create(popup->parent->data, popup->base);
-    if ((layer_surface && !layer_surface->monitor) || (client && !client->monitor)) {
-        wlr_xdg_popup_destroy(popup);
-        return;
+
+    struct wlr_box box =
+        layer_surface || client->is_fullscreen ? monitor->geometry : monitor->usable_area;
+    int parent_x, parent_y;
+    wlr_scene_node_coords(&parent->node, &parent_x, &parent_y);
+    if (client && client->scene_geometry_pending) {
+        int root_x, root_y;
+        wlr_scene_node_coords(&client->popup_tree->node, &root_x, &root_y);
+        parent_x += client->geometry.x + (int)client->border_width - root_x;
+        parent_y +=
+            client->geometry.y + (int)client->border_width + bar_title_height(client) - root_y;
     }
-    struct wlr_box box = type == SURFACE_TYPE_LAYER_SHELL ? layer_surface->monitor->geometry
-                                                          : client->monitor->usable_area;
-    box.x -= (type == SURFACE_TYPE_LAYER_SHELL ? layer_surface->scene->node.x : client->geometry.x);
-    box.y -= (type == SURFACE_TYPE_LAYER_SHELL ? layer_surface->scene->node.y : client->geometry.y);
-    wlr_xdg_popup_unconstrain_from_box(popup, &box);
+    /* Positioner geometry is relative to the immediate parent's window geometry. */
+    box.x -= parent_x;
+    box.y -= parent_y;
+    wlr_xdg_positioner_rules_unconstrain_box(&popup->scheduled.rules, &box,
+                                             &popup->scheduled.geometry);
+    wlr_xdg_surface_schedule_configure(popup->base);
+
+    if (initial)
+        popup->base->surface->data = wlr_scene_xdg_surface_create(parent, popup->base);
+}
+
+static void client_handle_popup_commit(struct wl_listener* listener, void*)
+{
+    ClientPopup* state = wl_container_of(listener, state, commit);
+    if (state->popup->base->initial_commit)
+        client_place_popup(state->popup, true);
 }
 
 static void client_handle_popup_destroy(struct wl_listener* listener, void*)
 {
-    PopupWait* wait = wl_container_of(listener, wait, destroy);
-    client_popup_forget(wait);
+    ClientPopup* state = wl_container_of(listener, state, destroy);
+    state->popup->base->surface->data = nullptr;
+    wl_list_remove(&state->commit.link);
+    wl_list_remove(&state->destroy.link);
+    wl_list_remove(&state->reposition.link);
+    free(state);
 }
 
-static void client_popup_forget(PopupWait* wait)
+static void client_handle_popup_reposition(struct wl_listener* listener, void*)
 {
-    wl_list_remove(&wait->commit.link);
-    wl_list_remove(&wait->destroy.link);
-    free(wait);
+    ClientPopup* state = wl_container_of(listener, state, reposition);
+    if (state->popup->base->initialized)
+        client_place_popup(state->popup, false);
 }
 
 void client_handle_new_decoration(struct wl_listener*, void* data)
@@ -315,9 +377,11 @@ void client_handle_new_popup(struct wl_listener*, void* data)
     /* This event is raised when a client (either xdg-shell or layer-shell)
      * creates a new popup. */
     struct wlr_xdg_popup* popup = data;
-    PopupWait* wait = util_calloc(1, sizeof(*wait));
-    LISTEN(&popup->base->surface->events.commit, &wait->commit, client_handle_popup_commit);
-    LISTEN(&popup->events.destroy, &wait->destroy, client_handle_popup_destroy);
+    ClientPopup* state = util_calloc(1, sizeof(*state));
+    state->popup = popup;
+    LISTEN(&popup->base->surface->events.commit, &state->commit, client_handle_popup_commit);
+    LISTEN(&popup->events.destroy, &state->destroy, client_handle_popup_destroy);
+    LISTEN(&popup->events.reposition, &state->reposition, client_handle_popup_reposition);
 }
 
 static void client_handle_decoration_destroy(struct wl_listener* listener, void*)
@@ -516,6 +580,7 @@ void client_handle_map(struct wl_listener* listener, void*)
     client->scene->node.data = client->scene_surface->node.data = client;
 
     client_get_geometry(client, &client->geometry);
+    client->surface_geometry = client->geometry;
 
     /* Handle unmanaged clients first so we can return prior create borders */
     if (client_is_unmanaged(client)) {
@@ -571,6 +636,9 @@ void client_handle_map(struct wl_listener* listener, void*)
     wlr_scene_node_lower_to_bottom(&client->title_blur_scene_buffer->node);
 #endif
 
+    if (client->type == SURFACE_TYPE_XDG_SHELL)
+        client->popup_tree = wlr_scene_tree_create(client->scene);
+
     /* Initialize client geometry with room for border */
     client_set_tiled(client, WLR_EDGE_TOP | WLR_EDGE_BOTTOM | WLR_EDGE_LEFT | WLR_EDGE_RIGHT);
     client->geometry.width += 2 * client->border_width;
@@ -595,12 +663,6 @@ void client_handle_map(struct wl_listener* listener, void*)
         client_set_monitor(client, parent->monitor, parent->tags);
     } else {
         client_apply_rules(client);
-    }
-
-    const int title_height = bar_title_height(client);
-    if (title_height > 0 && client->is_floating) {
-        client->restore_geometry.y -= title_height / 2;
-        client_resize(client, client->geometry, client->is_floating && !client->is_fullscreen);
     }
 
     if (client->monitor)
@@ -684,7 +746,7 @@ void client_resize(WindowClient* client, struct wlr_box geometry, int interact)
 
     struct wlr_box* bbox = interact ? &screen_geometry : &client->monitor->usable_area;
 
-    client_set_bounds(client, geometry.width, geometry.height);
+    client_configure_bounds(client, geometry, client->is_floating && !client->is_fullscreen);
     client->geometry = geometry;
     client_apply_bounds(client, bbox);
 
@@ -705,6 +767,9 @@ void client_resize(WindowClient* client, struct wlr_box geometry, int interact)
     wlr_scene_node_set_position(&client->scene->node, client->geometry.x, client->geometry.y);
     wlr_scene_node_set_position(&client->scene_surface->node, client->border_width,
                                 client->border_width + title_height);
+    if (client->popup_tree)
+        wlr_scene_node_set_position(&client->popup_tree->node, client->border_width,
+                                    client->border_width + title_height);
     /* the borders run between the corners, which take r off each edge */
     const int rounding = corner_client_radius(client);
     const int vertical_inset = MAX(rounding, (int)client->border_width);
@@ -819,10 +884,13 @@ void client_set_monitor(WindowClient* client, Monitor* monitor, uint32_t newtags
                 : monitor
                       ->tagsets[monitor->selected_tagset_index]; /* assign tags of target monitor */
         client->restore_geometry.x =
-            (monitor->usable_area.width - client->restore_geometry.width) / 2 + monitor->geometry.x;
+            (monitor->usable_area.width - client->restore_geometry.width) / 2 +
+            monitor->usable_area.x;
         client->restore_geometry.y =
             (monitor->usable_area.height - client->restore_geometry.height) / 2 +
-            monitor->geometry.y;
+            monitor->usable_area.y;
+        if (client->is_floating)
+            client_constrain_floating(client, &client->restore_geometry);
         client_set_fullscreen(
             client, client->is_fullscreen); /* This will call layout_arrange(client->monitor) */
         client_set_floating(client, client->is_floating);
@@ -897,6 +965,7 @@ void client_handle_unmap(struct wl_listener* listener, void*)
         client_surface(client)->data = nullptr;
     wlr_scene_node_destroy(&client->scene->node);
     client->scene = nullptr;
+    client->popup_tree = nullptr;
     client->title_scene_buffer = nullptr;
     client->scene_geometry = (struct wlr_box){};
     client->scene_geometry_pending = false;
