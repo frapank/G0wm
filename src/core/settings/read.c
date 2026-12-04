@@ -467,8 +467,6 @@ static void settings_apply_bar(LoadedSettings* loaded, const struct scfg_block* 
     loaded->values.bar.top = settings_get_bool(block, "topbar", loaded->values.bar.top);
     loaded->values.bar.window_title =
         settings_get_bool(block, "barwintitle", loaded->values.bar.window_title);
-    loaded->values.bar.tag_dots =
-        settings_get_bool(block, "bartagdots", loaded->values.bar.tag_dots);
     loaded->values.bar.tag_dot_size =
         settings_get_uint(block, "bartagdotsize", loaded->values.bar.tag_dot_size);
     loaded->values.bar.tag_dot_gap =
@@ -481,8 +479,6 @@ static void settings_apply_bar(LoadedSettings* loaded, const struct scfg_block* 
         settings_get_uint(block, "barurgentpulse", loaded->values.bar.urgent_pulse);
     loaded->values.bar.layout_symbol =
         settings_get_bool(block, "barltsymbol", loaded->values.bar.layout_symbol);
-    loaded->values.bar.box_radius =
-        settings_get_uint(block, "barboxradius", loaded->values.bar.box_radius);
     loaded->values.bar.radius = settings_get_int(block, "barradius", loaded->values.bar.radius);
     loaded->values.bar.margin_x =
         (int)settings_get_bounded(block, "barmarginx", 0, INT_MAX, loaded->values.bar.margin_x);

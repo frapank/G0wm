@@ -8,6 +8,8 @@
   Use `0` for the previous default of 6 pixels of padding.
 - Set `barmarginx` and `barmarginy` directly. Copy the old `barpadding` value
   to each margin that was omitted or negative.
+- The bar always draws tags as dots. Remove `bartagdots` and `barboxradius`.
+  The floating-window marker uses `bartagdotround`.
 
 ## 1.4.0 - 2026-11-28
 

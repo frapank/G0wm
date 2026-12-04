@@ -406,7 +406,7 @@ static void bar_draw_window_title(Monitor* monitor,
     const int box_size = monitor->draw_context->font->height / 6 + 2;
     const int box_y =
         (monitor->bar_metrics.height_px - monitor->draw_context->font->height) / 2 + box_inset;
-    const double box_radius = settings->bar.box_radius * monitor->wlr_output->scale;
+    const double box_radius = box_size / 2.0 * settings->bar.tag_dot_round;
     const int scheme = selected ? COLOR_SCHEME_SELECTED : COLOR_SCHEME_BAR;
 
     drwl_setscheme(monitor->draw_context,
@@ -479,8 +479,6 @@ static void bar_draw_gap(Monitor* monitor, int x, int width)
 int bar_tag_width(Monitor* monitor, Monitor* target, uint32_t tag)
 {
 
-    if (!settings->bar.tag_dots)
-        return (int)TEXTW(monitor, settings->look.tags[tag]);
     int dot_size;
     int dot_lead;
     int dot_width;
@@ -560,12 +558,10 @@ static void bar_draw_contents(Monitor* monitor, bool draw_titles)
             urgent |= client->tags;
     }
 
-    /* dots mode: each tag is a dot (a pill when selected) colored by its state,
-     * with no number. numbers mode is the loop below */
     WindowClient* focused = client_top(target);
     int cur_x = 0;
     bool pulsing = false;
-    for (uint32_t i = 0; i < settings->look.tag_count && settings->bar.tag_dots; i++) {
+    for (uint32_t i = 0; i < settings->look.tag_count; i++) {
         uint32_t tag_bit = 1u << i;
         int dot_size;
         int dot_lead;
@@ -612,38 +608,6 @@ static void bar_draw_contents(Monitor* monitor, bool draw_titles)
     if (pulsing)
         bar_pulse_arm();
 
-    /* occupied-tag squares in the corner of the tag number (numbers mode)
-     * placed from the text's centered offset so they line up with it */
-    int text_inset = monitor->draw_context->font->height / 9;
-    int marker_size = monitor->draw_context->font->height / 6 + 2;
-    int text_inset_y =
-        (monitor->bar_metrics.height_px - monitor->draw_context->font->height) / 2 + text_inset;
-    double marker_radius = settings->bar.box_radius * monitor->wlr_output->scale;
-    for (uint32_t i = 0; i < settings->look.tag_count && !settings->bar.tag_dots; i++) {
-        uint32_t tag_bit = 1u << i;
-        int tag_w = TEXTW(monitor, settings->look.tags[i]);
-
-        int scheme = target->tagsets[target->selected_tagset_index] & tag_bit
-                         ? COLOR_SCHEME_TAG_SELECTED
-                     : occupied & tag_bit ? COLOR_SCHEME_TAG_OCCUPIED
-                                          : COLOR_SCHEME_TAG_EMPTY;
-        /* an urgent tag is drawn inverted, unless tagurg has colors for it */
-        int invert = (urgent & tag_bit) != 0;
-        if (invert && (settings->look.colors[COLOR_SCHEME_TAG_URGENT][ColFg] ||
-                       settings->look.colors[COLOR_SCHEME_TAG_URGENT][ColBg])) {
-            scheme = COLOR_SCHEME_TAG_URGENT;
-            invert = 0;
-        }
-        drwl_setscheme(monitor->draw_context, settings_scheme(scheme));
-        drwl_text(monitor->draw_context, cur_x, 0, tag_w, monitor->bar_metrics.height_px,
-                  monitor->horizontal_padding / 2, settings->look.tags[i], invert);
-        if (occupied & tag_bit)
-            bar_draw_pill(monitor, cur_x + tag_w - text_inset - marker_size, text_inset_y,
-                          marker_size, marker_size, marker_radius,
-                          !(is_selected && focused && focused->tags & tag_bit),
-                          monitor->draw_context->scheme[invert ? ColBg : ColFg]);
-        cur_x += tag_w;
-    }
     if (settings->bar.layout_symbol) {
         int symbol_w = TEXTW(monitor, target->layout_symbol);
 
@@ -714,6 +678,8 @@ static void bar_draw_contents(Monitor* monitor, bool draw_titles)
                           drwl_font_getwidth(monitor->draw_context, runner_buffer);
             runner_buffer[runner_cursor] = saved_char;
 
+            const int text_inset = font_h / 9;
+            const int text_inset_y = (monitor->bar_metrics.height_px - font_h) / 2 + text_inset;
             if (caret_x + caret_w <= free_end)
                 bar_draw_pill(monitor, caret_x, text_inset_y, caret_w, font_h - 2 * text_inset,
                               caret_w / 2.0, 0, settings->look.colors[COLOR_SCHEME_RUNNER][ColFg]);

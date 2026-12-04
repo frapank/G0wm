@@ -86,8 +86,6 @@ bar {
 	showbar true
 	topbar true
 	barwintitle false
-	# dots instead of the tag names
-	bartagdots true
 	# px, 0 for automatic
 	bartagdotsize 0
 	# px between dots, 0 for automatic
@@ -99,7 +97,6 @@ bar {
 	# ms per pulse of an urgent tag, 0 off
 	barurgentpulse 1200
 	barltsymbol false
-	barboxradius 2
 	# corner radius of the bar, -1 follows cornerpx
 	barradius -1
 	# px from the screen edges

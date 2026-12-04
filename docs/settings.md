@@ -92,7 +92,7 @@ Fonts, colors and tags.
 | `rootcolor` | <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` | Background color when there is no wallpaper. |
 | `fullscreen_bg` | <img src="../.forgejo/assets/color-000000.svg" width="12" height="12"> `#000000ff` | Color behind a fullscreen window smaller than the output. |
 | `wallpaper` <sup>integrated background</sup> | empty | Path of the wallpaper image. Empty for none. |
-| `tags` | `1` to `9` | Names of the tags, in order. At most 31 are used. |
+| `tags` | `1` to `9` | Names of the tags in the runner, in bar order. At most 31 are used. |
 
 The ones marked <sup>integrated background</sup> are only there if g0wm was
 built with the integrated background.
@@ -129,7 +129,7 @@ look {
 | `tagempty` | Empty tags. Unset, the dot is a faded `norm` text color | follows `norm` |
 | `tagocc` | Occupied tags | follows `norm` |
 | `tagsel` | Selected tag | follows `sel` |
-| `tagurg` | Urgent tags. The dot takes its border color. Without dots the tag is drawn inverted unless `tagurg` sets a text or background | follows `urg` |
+| `tagurg` | Urgent tags. The dot takes its border color | follows `urg` |
 | `border` | Border of unfocused windows, only the border color is used | follows `norm` |
 | `bordersel` | Border of the focused window | follows `sel` |
 | `borderurg` | Border of urgent windows | follows `urg` |
@@ -218,14 +218,12 @@ rule {
 | `showbar` | `true` | Show the bar. |
 | `topbar` | `true` | Bar at the top. `false` puts it at the bottom. |
 | `barwintitle` | `false` | Show the title of the focused window in the bar. |
-| `bartagdots` | `true` | Draw the tags as dots instead of their names. |
 | `bartagdotsize` | `0` | Dot size, in pixels. `0` is automatic. |
 | `bartagdotgap` | `0` | Space between the dots, in pixels. `0` is automatic. |
 | `bartagdotwidth` | `3` | Width of the selected dot, as a multiple of the dot size. At least `1`. |
-| `bartagdotround` | `1` | Roundness of the dots, from `0` (square) to `1` (round). |
+| `bartagdotround` | `1` | Roundness of tag dots and the floating-window marker, from `0` (square) to `1` (round). |
 | `barurgentpulse` | `1200` | Length of one pulse of an urgent tag, in milliseconds. `0` turns it off. |
 | `barltsymbol` | `false` | Show the symbol of the current layout. |
-| `barboxradius` | `2` | Corner radius of the small squares marking the occupied tags, when `bartagdots` is off. |
 | `barradius` | `-1` | Corner radius of the bar, in pixels. Below `0` it follows `cornerpx`. |
 | `barmarginx` | `0` | Space between the bar and the left and right screen edges, in pixels. |
 | `barmarginy` | `0` | Space between the bar and the top or bottom screen edge, in pixels. |

@@ -193,14 +193,12 @@ typedef struct {
     int enabled;
     int top;
     int window_title;
-    int tag_dots;
     unsigned int tag_dot_size;
     unsigned int tag_dot_gap;
     float tag_dot_width;
     float tag_dot_round;
     unsigned int urgent_pulse;
     int layout_symbol;
-    unsigned int box_radius;
     int radius;
     int margin_x;
     int margin_y;
