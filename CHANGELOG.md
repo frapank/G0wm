@@ -12,6 +12,8 @@
   The floating-window marker uses `bartagdotround`.
 - Set `gappx_inner` and `gappx_outer` directly. Copy the old `gappx` value to
   each gap that was omitted or negative.
+- Use `opacity_deco` for the bar, title bars and borders. Remove
+  `opacity_bar`, `opacity_title` and `opacity_border`.
 
 ## 1.4.0 - 2026-11-28
 

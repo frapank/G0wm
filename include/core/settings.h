@@ -260,9 +260,6 @@ typedef struct {
     float focus;
     float unfocus;
     float decorations;
-    float bar;
-    float title;
-    float border;
 #ifdef INTEGRATED_BACKGROUND
     int type;
     unsigned int blur_radius;

@@ -12,7 +12,6 @@
 #include "core/g0wm.h"
 
 float opacity_decorations_current(void);
-float opacity_part_current(float opacity);
 void opacity_reload(void);
 void opacity_set_scene_buffer(struct wlr_scene_buffer* buffer, int, int, void* data);
 void opacity_set_border_color(WindowClient* client, int scheme);

@@ -272,7 +272,7 @@ static bool bar_draw_urgent(Monitor* monitor,
     wlr_scene_node_set_position(&node->node, (int)roundf(x / scale), (int)roundf(y / scale));
     wlr_scene_buffer_set_dest_size(node, MAX((int)roundf(width / scale), 1),
                                    MAX((int)roundf(height / scale), 1));
-    wlr_scene_buffer_set_opacity(node, opacity_part_current(settings->opacity.bar) * bar_pulse());
+    wlr_scene_buffer_set_opacity(node, opacity_decorations_current() * bar_pulse());
     wlr_scene_node_set_enabled(&node->node, true);
     return true;
 }
@@ -290,7 +290,7 @@ static int bar_pulse_tick(void*)
             pulsing |= monitor->bar_pulsing;
             continue;
         }
-        const float opacity = opacity_part_current(settings->opacity.bar) * bar_pulse();
+        const float opacity = opacity_decorations_current() * bar_pulse();
         for (size_t i = 0; i < LENGTH(monitor->bar_urgent); i++) {
             struct wlr_scene_buffer* node = monitor->bar_urgent[i].scene;
             if (node && node->node.enabled)
@@ -591,7 +591,7 @@ static void bar_draw_contents(Monitor* monitor, bool draw_titles)
                 (dot_x < corner_r ||
                  dot_x + dot_width > monitor->bar_metrics.width_px - corner_r) &&
                 (dot_y < corner_r || dot_y + dot_size > monitor->bar_metrics.height_px - corner_r);
-            if (opacity_part_current(settings->opacity.bar) == 1.0f && !clipped)
+            if (opacity_decorations_current() == 1.0f && !clipped)
                 overlay = bar_draw_urgent(monitor, i, dot_x, dot_y, dot_width, dot_size, color);
             if (!overlay) {
                 color = (color & ~0xffu) | (uint32_t)((color & 0xffu) * bar_pulse());
@@ -764,8 +764,7 @@ static void bar_draw_contents(Monitor* monitor, bool draw_titles)
     corner_cut(buffer->pixels, monitor->bar_metrics.width_px, monitor->bar_metrics.height_px,
                corner_r);
 
-    wlr_scene_buffer_set_opacity(monitor->bar_scene_buffer,
-                                 opacity_part_current(settings->opacity.bar));
+    wlr_scene_buffer_set_opacity(monitor->bar_scene_buffer, opacity_decorations_current());
     wlr_scene_buffer_set_dest_size(monitor->bar_scene_buffer, monitor->bar_metrics.logical_width,
                                    monitor->bar_metrics.logical_height);
     wlr_scene_node_set_position(
