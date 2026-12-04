@@ -649,15 +649,7 @@ static void settings_apply_input(LoadedSettings* loaded, const struct scfg_block
         block, "accel_profile", settings_accel_profiles, loaded->values.input.accel_profile,
         "acceleration profile");
     loaded->values.input.accel_speed =
-        settings_get_number(block, "accel_speed", loaded->values.input.accel_speed);
-    loaded->values.input.touchpad_natural_scrolling = settings_get_bool(
-        block, "touchpad_natural_scrolling", loaded->values.input.touchpad_natural_scrolling);
-    loaded->values.input.touchpad_accel_profile =
-        (enum libinput_config_accel_profile)settings_get_enum(
-            block, "touchpad_accel_profile", settings_accel_profiles,
-            loaded->values.input.touchpad_accel_profile, "acceleration profile");
-    loaded->values.input.touchpad_accel_speed = settings_get_number(
-        block, "touchpad_accel_speed", loaded->values.input.touchpad_accel_speed);
+        settings_get_bounded(block, "accel_speed", -1, 1, loaded->values.input.accel_speed);
     loaded->values.bindings.pinch_zoom_modifier =
         settings_get_mods(block, "pinchzoom_mod", loaded->values.bindings.pinch_zoom_modifier);
     loaded->values.input.tap_button_map = (enum libinput_config_tap_button_map)settings_get_enum(

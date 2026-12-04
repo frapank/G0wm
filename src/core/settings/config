@@ -211,10 +211,6 @@ input {
 	# none, flat or adaptive, speed from -1 to 1
 	accel_profile adaptive
 	accel_speed 0
-	# the same three, for touchpads
-	touchpad_natural_scrolling false
-	touchpad_accel_profile adaptive
-	touchpad_accel_speed 0
 	# held while pinching to zoom, none for off
 	pinchzoom_mod logo
 	# lrm or lmr

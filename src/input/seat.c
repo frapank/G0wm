@@ -45,13 +45,11 @@ static void input_handle_drag_icon_destroy(struct wl_listener* listener, void*);
 static void input_create_pointer(struct wlr_pointer* pointer)
 {
     struct libinput_device* device;
-    int touchpad;
     if (wlr_input_device_is_libinput(&pointer->base) &&
         (device = wlr_libinput_get_device_handle(&pointer->base))) {
 
         /* only touchpads can tap */
-        touchpad = libinput_device_config_tap_get_finger_count(device) > 0;
-        if (touchpad) {
+        if (libinput_device_config_tap_get_finger_count(device) > 0) {
             libinput_device_config_tap_set_enabled(device, settings->input.tap_to_click);
             libinput_device_config_tap_set_drag_enabled(device, settings->input.tap_and_drag);
             libinput_device_config_tap_set_drag_lock_enabled(device, settings->input.drag_lock);
@@ -60,8 +58,7 @@ static void input_create_pointer(struct wlr_pointer* pointer)
 
         if (libinput_device_config_scroll_has_natural_scroll(device))
             libinput_device_config_scroll_set_natural_scroll_enabled(
-                device, touchpad ? settings->input.touchpad_natural_scrolling
-                                 : settings->input.natural_scrolling);
+                device, settings->input.natural_scrolling);
 
         if (libinput_device_config_dwt_is_available(device))
             libinput_device_config_dwt_set_enabled(device, settings->input.disable_while_typing);
@@ -83,12 +80,8 @@ static void input_create_pointer(struct wlr_pointer* pointer)
             libinput_device_config_send_events_set_mode(device, settings->input.send_events_mode);
 
         if (libinput_device_config_accel_is_available(device)) {
-            libinput_device_config_accel_set_profile(
-                device,
-                touchpad ? settings->input.touchpad_accel_profile : settings->input.accel_profile);
-            libinput_device_config_accel_set_speed(device,
-                                                   touchpad ? settings->input.touchpad_accel_speed
-                                                            : settings->input.accel_speed);
+            libinput_device_config_accel_set_profile(device, settings->input.accel_profile);
+            libinput_device_config_accel_set_speed(device, settings->input.accel_speed);
         }
     }
 

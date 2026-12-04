@@ -372,6 +372,9 @@ input {
 
 ### Touchpad and mouse
 
+Mouse and touchpad share the same scrolling direction, acceleration profile
+and pointer speed.
+
 | Setting | Default | Description |
 | --- | --- | --- |
 | `tap_to_click` | `true` | Tap to click. |
@@ -386,9 +389,6 @@ input {
 | `send_events_mode` | `enabled` | `enabled`, `disabled` or `disabled-on-external-mouse`. |
 | `accel_profile` | `adaptive` | Pointer acceleration: `none`, `flat` or `adaptive`. |
 | `accel_speed` | `0` | Pointer speed, from `-1` to `1`. |
-| `touchpad_natural_scrolling` | `false` | `natural_scrolling`, for touchpads only. |
-| `touchpad_accel_profile` | `adaptive` | `accel_profile`, for touchpads only. |
-| `touchpad_accel_speed` | `0` | `accel_speed`, for touchpads only. |
 | `button_map` | `lrm` | Buttons of a one, two and three finger tap: `lrm` or `lmr`. |
 
 ### Tablet and touchscreen

@@ -288,9 +288,6 @@ typedef struct {
     uint32_t send_events_mode;
     enum libinput_config_accel_profile accel_profile;
     double accel_speed;
-    int touchpad_natural_scrolling;
-    enum libinput_config_accel_profile touchpad_accel_profile;
-    double touchpad_accel_speed;
     enum libinput_config_tap_button_map tap_button_map;
     const char* tablet_output;
     int tablet_left_handed;
