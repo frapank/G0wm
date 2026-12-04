@@ -155,7 +155,6 @@ typedef struct {
     int corner_style;
     unsigned int corner_radius;
     int gaps;
-    unsigned int gap_size;
     int gap_inner;
     int gap_outer;
     int smart_gaps;

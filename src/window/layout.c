@@ -32,18 +32,12 @@ static int layout_tag_beside(uint32_t set, int step);
 static int layout_wait_done(void* data);
 
 /* function implementations */
-/* below 0 follows gappx */
-static int layout_gap(int size)
-{
-    return size < 0 ? (int)settings->windows.gap_size : size;
-}
-
 static struct wlr_box layout_geometry(Monitor* monitor, int count, int index)
 {
-    const int enabled = settings->windows.smart_gaps == count ? 0 : monitor->gaps_enabled;
-    const int inner = layout_gap(settings->windows.gap_inner) * enabled;
-    const int outer = layout_gap(settings->windows.gap_outer) * enabled;
+    const int enabled = settings->windows.smart_gaps == count ? 0 : MAX(0, monitor->gaps_enabled);
     struct wlr_box area = monitor->usable_area;
+    const int outer = (int)MIN((int64_t)settings->windows.gap_outer * enabled,
+                               MAX(0, (MIN(area.width, area.height) - 1) / 2));
     if (monitor->layouts[monitor->selected_layout_index]->arrange == layout_tabbed) {
         area.x += outer;
         area.y += outer;
@@ -52,10 +46,21 @@ static struct wlr_box layout_geometry(Monitor* monitor, int count, int index)
         return area;
     }
 
+    const int rows = MAX(MIN(count, monitor->master_count), count - monitor->master_count);
+    const int content_width = area.width - 2 * outer;
+    const int content_height = area.height - 2 * outer;
+    const int inner_limit =
+        MIN(MAX(0, content_width - 2), MAX(0, content_height - 1) / MAX(1, rows - 1));
+    const int inner = (int)MIN((int64_t)settings->windows.gap_inner * enabled, inner_limit);
     int master_width = area.width;
-    if (count > monitor->master_count)
-        master_width =
-            monitor->master_count ? (int)roundf((area.width + inner) * monitor->master_factor) : 0;
+    if (count > monitor->master_count) {
+        master_width = 0;
+        if (monitor->master_count) {
+            master_width = (int)round(((double)area.width + inner) * monitor->master_factor);
+            if (content_width >= 2)
+                master_width = MAX(outer + inner + 1, MIN(area.width - outer - 1, master_width));
+        }
+    }
     int remaining;
     int offset;
     if (index < monitor->master_count) {
@@ -84,6 +89,7 @@ static struct wlr_box layout_geometry(Monitor* monitor, int count, int index)
         area.height = height + (offset >= remaining - taller);
     }
     area.y += y;
+    area.width = MAX(1, area.width);
     return area;
 }
 

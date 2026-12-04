@@ -44,10 +44,9 @@ windows {
 	cornerstyle normal
 	cornerpx 0
 	gaps 1
-	gappx 3
-	# between windows, outer at the screen edges, -1 follows gappx
-	gappx_inner -1
-	gappx_outer -1
+	# between windows and along the screen edges
+	gappx_inner 3
+	gappx_outer 3
 	smartgaps false
 	titlebar true
 	# times the font height, 0 for automatic

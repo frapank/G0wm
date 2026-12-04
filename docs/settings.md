@@ -42,7 +42,8 @@ look {
 
 windows {
 	borderpx 2
-	gappx 6
+	gappx_inner 6
+	gappx_outer 6
 }
 ```
 
@@ -154,9 +155,8 @@ Borders, gaps and title bars.
 | `cornerstyle` | `normal` | Shape of the corners: `normal` or `squircle`. |
 | `cornerpx` | `0` | Corner radius, in pixels. `0` for square corners. |
 | `gaps` | `1` | Whether the gaps are on at startup. Toggled with `togglegaps`. |
-| `gappx` | `3` | Gap size, in pixels. |
-| `gappx_inner` | `-1` | Gap between windows, in pixels. Below `0` it follows `gappx`. |
-| `gappx_outer` | `-1` | Gap along the screen edges, in pixels. Below `0` it follows `gappx`. |
+| `gappx_inner` | `3` | Gap between windows, in pixels. |
+| `gappx_outer` | `3` | Gap along the screen edges, in pixels. |
 | `smartgaps` | `false` | No gaps when there is only one window. |
 | `titlebar` | `true` | Show a title bar on the windows. Toggled with `toggletitlebar`. |
 | `titleheight` | `0` | Title bar height, as a multiple of the font height. `0` uses the font height plus 6 pixels. |

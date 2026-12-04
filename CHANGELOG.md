@@ -10,6 +10,8 @@
   to each margin that was omitted or negative.
 - The bar always draws tags as dots. Remove `bartagdots` and `barboxradius`.
   The floating-window marker uses `bartagdotround`.
+- Set `gappx_inner` and `gappx_outer` directly. Copy the old `gappx` value to
+  each gap that was omitted or negative.
 
 ## 1.4.0 - 2026-11-28
 
