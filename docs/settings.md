@@ -165,6 +165,7 @@ Borders, gaps and title bars.
 | `titleclosecolor` | <img src="../.forgejo/assets/color-ff5f57.svg" width="12" height="12"> `#ff5f57ff` | Color of the close button. |
 | `privatetitle` | `{app}` | Shown instead of the title of a private window in screen sharing (title bar, tabs and bar), in the runner and in the window list given to other apps. Your screen keeps the real title. `{app}` is replaced by the app id. |
 | `privatecolor` | <img src="../.forgejo/assets/color-9b59f6.svg" width="12" height="12"> `#9b59f6ff` | Color of the dot marking a private window or hidden notifications. |
+| `privateround` | `-1` | Roundness of that dot, from `0` (square) to `1` (round). Below `0` it follows `bartagdotround`. |
 | `alwaysprivate` | `false` | Every window opens private and `toggleprivate` makes it public instead, marked by a dot in `publiccolor`. Changing it on reload resets all the open windows. |
 | `publiccolor` | <img src="../.forgejo/assets/color-5bc8f5.svg" width="12" height="12"> `#5bc8f5ff` | Color of the dot marking a public window with `alwaysprivate` on, or visible notifications. |
 | `movethreshold` | `4` | Pixels to drag a title bar before the window starts moving. |
@@ -220,7 +221,7 @@ rule {
 | `bartagdotsize` | `0` | Dot size, in pixels. `0` is automatic. |
 | `bartagdotgap` | `0` | Space between the dots, in pixels. `0` is automatic. |
 | `bartagdotwidth` | `3` | Width of the selected dot, as a multiple of the dot size. At least `1`. |
-| `bartagdotround` | `1` | Roundness of tag dots, privacy dots, the floating-window marker and runner pills, from `0` (square) to `1` (round). |
+| `bartagdotround` | `1` | Roundness of tag dots and the floating-window marker, from `0` (square) to `1` (round). |
 | `barurgentpulse` | `1200` | Length of one pulse of an urgent tag, in milliseconds. `0` turns it off. |
 | `barltsymbol` | `false` | Show the symbol of the current layout. |
 | `barradius` | `-1` | Corner radius of the bar, in pixels. Below `0` it follows `cornerpx`. |
@@ -260,8 +261,8 @@ them.
 
 While they differ from `privatenotify`, a dot on one side of the free part of
 the bar uses `publiccolor` when they are shown and `privatecolor` when they
-are hidden. It is sized like the tag dots
-and uses `bartagdotround`.
+are hidden. It is sized like the tag dots and rounded like the dot of a
+private window (`privateround`).
 
 | Setting | Default | Description |
 | --- | --- | --- |
@@ -312,6 +313,7 @@ something else, like math or a web search.
 | --- | --- | --- |
 | `runner_pillheight` | `1` | Height of the pill behind the selected entry, in pixels. `0` fits the font. |
 | `runner_pillpadding` | `1` | Side padding of the pill, in pixels. `0` is automatic. |
+| `runner_pillround` | `-1` | Roundness of the pill, from `0` to `1`. Below `0` it follows `bartagdotround`. |
 | `runner_icons` | `selected` | Entries with an icon: `none`, `selected` or `all`. |
 | `runner_iconsize` | `0` | Icon size, in pixels. `0` fits the font. |
 | `runner_iconround` | `0.4` | Roundness of the stand-in for a missing icon, from `0` to `1`. |
@@ -327,6 +329,9 @@ something else, like math or a web search.
 | `opacity_focus` | `1.0` | Opacity of the focused window, from `0` to `1`. |
 | `opacity_unfocus` | `1.0` | Opacity of the other windows. |
 | `opacity_deco` | `1.0` | Opacity of the bar, the title bars and the borders. |
+| `opacity_bar` | `-1` | Opacity of the bar. Below `0` it follows `opacity_deco`. |
+| `opacity_title` | `-1` | Opacity of the title bars. Below `0` it follows `opacity_deco`. |
+| `opacity_border` | `-1` | Opacity of the borders. Below `0` it follows `opacity_deco`. |
 | `opacity_type` <sup>integrated background</sup> | `normal` | `normal`, or `blur` to blur what is behind a transparent window. |
 | `blur_radius` <sup>integrated background</sup> | `15` | Blur radius, in pixels. |
 | `blur_passes` <sup>integrated background</sup> | `1` | Blur passes. More passes give a smoother blur and cost more. |
@@ -372,9 +377,6 @@ input {
 
 ### Touchpad and mouse
 
-Mouse and touchpad share the same scrolling direction, acceleration profile
-and pointer speed.
-
 | Setting | Default | Description |
 | --- | --- | --- |
 | `tap_to_click` | `true` | Tap to click. |
@@ -389,6 +391,9 @@ and pointer speed.
 | `send_events_mode` | `enabled` | `enabled`, `disabled` or `disabled-on-external-mouse`. |
 | `accel_profile` | `adaptive` | Pointer acceleration: `none`, `flat` or `adaptive`. |
 | `accel_speed` | `0` | Pointer speed, from `-1` to `1`. |
+| `touchpad_natural_scrolling` | `false` | `natural_scrolling`, for touchpads only. |
+| `touchpad_accel_profile` | `adaptive` | `accel_profile`, for touchpads only. |
+| `touchpad_accel_speed` | `0` | `accel_speed`, for touchpads only. |
 | `button_map` | `lrm` | Buttons of a one, two and three finger tap: `lrm` or `lmr`. |
 
 ### Tablet and touchscreen

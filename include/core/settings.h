@@ -164,6 +164,7 @@ typedef struct {
     int title_close;
     uint32_t title_close_color;
     uint32_t private_color;
+    float private_round;
     int always_private;
     uint32_t public_color;
     const char* private_title;
@@ -231,6 +232,7 @@ typedef struct {
     unsigned int max_candidates;
     unsigned int pill_height;
     unsigned int pill_padding;
+    float pill_round;
     int fuzzy;
     int icons;
     unsigned int icon_size;
@@ -256,6 +258,9 @@ typedef struct {
     float focus;
     float unfocus;
     float decorations;
+    float bar;
+    float title;
+    float border;
 #ifdef INTEGRATED_BACKGROUND
     int type;
     unsigned int blur_radius;
@@ -288,6 +293,9 @@ typedef struct {
     uint32_t send_events_mode;
     enum libinput_config_accel_profile accel_profile;
     double accel_speed;
+    int touchpad_natural_scrolling;
+    enum libinput_config_accel_profile touchpad_accel_profile;
+    double touchpad_accel_speed;
     enum libinput_config_tap_button_map tap_button_map;
     const char* tablet_output;
     int tablet_left_handed;

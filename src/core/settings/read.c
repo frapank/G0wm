@@ -426,6 +426,8 @@ static void settings_apply_windows(LoadedSettings* loaded, const struct scfg_blo
         settings_get_hex(block, "titleclosecolor", loaded->values.windows.title_close_color);
     loaded->values.windows.private_color =
         settings_get_hex(block, "privatecolor", loaded->values.windows.private_color);
+    loaded->values.windows.private_round = (float)fmin(
+        settings_get_number(block, "privateround", loaded->values.windows.private_round), 1);
     loaded->values.windows.always_private =
         settings_get_bool(block, "alwaysprivate", loaded->values.windows.always_private);
     loaded->values.windows.public_color =
@@ -525,6 +527,8 @@ static void settings_apply_bar(LoadedSettings* loaded, const struct scfg_block* 
         settings_get_uint(block, "runner_pillheight", loaded->values.runner.pill_height);
     loaded->values.runner.pill_padding =
         settings_get_uint(block, "runner_pillpadding", loaded->values.runner.pill_padding);
+    loaded->values.runner.pill_round = (float)fmin(
+        settings_get_number(block, "runner_pillround", loaded->values.runner.pill_round), 1);
     loaded->values.runner.fuzzy =
         settings_get_bool(block, "runner_fuzzy", loaded->values.runner.fuzzy);
     loaded->values.runner.icons =
@@ -577,6 +581,12 @@ static void settings_apply_opacity(LoadedSettings* loaded, const struct scfg_blo
         (float)settings_get_bounded(block, "opacity_unfocus", 0, 1, loaded->values.opacity.unfocus);
     loaded->values.opacity.decorations = (float)settings_get_bounded(
         block, "opacity_deco", 0, 1, loaded->values.opacity.decorations);
+    loaded->values.opacity.bar =
+        (float)settings_get_bounded(block, "opacity_bar", -1, 1, loaded->values.opacity.bar);
+    loaded->values.opacity.title =
+        (float)settings_get_bounded(block, "opacity_title", -1, 1, loaded->values.opacity.title);
+    loaded->values.opacity.border =
+        (float)settings_get_bounded(block, "opacity_border", -1, 1, loaded->values.opacity.border);
 #ifdef INTEGRATED_BACKGROUND
     loaded->values.opacity.type = settings_get_enum(block, "opacity_type", settings_opacity_kinds,
                                                     loaded->values.opacity.type, "kind of opacity");
@@ -649,7 +659,15 @@ static void settings_apply_input(LoadedSettings* loaded, const struct scfg_block
         block, "accel_profile", settings_accel_profiles, loaded->values.input.accel_profile,
         "acceleration profile");
     loaded->values.input.accel_speed =
-        settings_get_bounded(block, "accel_speed", -1, 1, loaded->values.input.accel_speed);
+        settings_get_number(block, "accel_speed", loaded->values.input.accel_speed);
+    loaded->values.input.touchpad_natural_scrolling = settings_get_bool(
+        block, "touchpad_natural_scrolling", loaded->values.input.touchpad_natural_scrolling);
+    loaded->values.input.touchpad_accel_profile =
+        (enum libinput_config_accel_profile)settings_get_enum(
+            block, "touchpad_accel_profile", settings_accel_profiles,
+            loaded->values.input.touchpad_accel_profile, "acceleration profile");
+    loaded->values.input.touchpad_accel_speed = settings_get_number(
+        block, "touchpad_accel_speed", loaded->values.input.touchpad_accel_speed);
     loaded->values.bindings.pinch_zoom_modifier =
         settings_get_mods(block, "pinchzoom_mod", loaded->values.bindings.pinch_zoom_modifier);
     loaded->values.input.tap_button_map = (enum libinput_config_tap_button_map)settings_get_enum(

@@ -12,15 +12,8 @@
   The floating-window marker uses `bartagdotround`.
 - Set `gappx_inner` and `gappx_outer` directly. Copy the old `gappx` value to
   each gap that was omitted or negative.
-- Use `opacity_deco` for the bar, title bars and borders. Remove
-  `opacity_bar`, `opacity_title` and `opacity_border`.
-- Use `bartagdotround` for privacy dots and runner pills. Remove
-  `privateround` and `runner_pillround`.
 - Notification privacy dots use `privatecolor` and `publiccolor`. Remove
   `notification_privatecolor` and `notification_publiccolor`.
-- Mouse and touchpad share `natural_scrolling`, `accel_profile` and
-  `accel_speed`. Remove the corresponding `touchpad_*` settings and choose
-  the values to use for both devices.
 
 ## 1.4.0 - 2026-11-28
 

@@ -56,6 +56,8 @@ windows {
 	titleclose true
 	titleclosecolor #ff5f57ff
 	privatecolor #9b59f6ff
+	# below 0 follows bartagdotround
+	privateround -1
 	# every window private, the dot marks public ones
 	alwaysprivate false
 	publiccolor #5bc8f5ff
@@ -136,6 +138,8 @@ bar {
 	runner_pillheight 1
 	# 0 for automatic
 	runner_pillpadding 1
+	# below 0 follows bartagdotround
+	runner_pillround -1
 	runner_fuzzy true
 	# none, selected or all
 	runner_icons selected
@@ -172,6 +176,10 @@ opacity {
 	opacity_unfocus 1
 	# bar, title bars and borders
 	opacity_deco 1
+	# below 0 follows opacity_deco
+	opacity_bar -1
+	opacity_title -1
+	opacity_border -1
 	# normal or blur
 	opacity_type normal
 	blur_radius 15
@@ -211,6 +219,10 @@ input {
 	# none, flat or adaptive, speed from -1 to 1
 	accel_profile adaptive
 	accel_speed 0
+	# the same three, for touchpads
+	touchpad_natural_scrolling false
+	touchpad_accel_profile adaptive
+	touchpad_accel_speed 0
 	# held while pinching to zoom, none for off
 	pinchzoom_mod logo
 	# lrm or lmr
