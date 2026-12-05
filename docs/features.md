@@ -18,7 +18,7 @@ Here is a list of the main additions in g0wm:
 - `protocols`: many Wayland protocols have been implemented; touchscreens, drawing tablets and other features work out of the box
 - `blur`: g0wm also supports blurred opacity, like frosted glass
 - `squircle`: window borders can also be squircles
-- `close button`: appears when the pointer approaches it on the title bar, with configurable reach, corner radius and hide delay
+- `window buttons`: close a window or toggle fullscreen, with configurable colors, reach, corner radius and hide delay
 - `move windows`: windows can be moved by dragging the title bar, with edge snapping
 - `magnifier`: Super+scroll (by default) zooms the monitor, also by pinching on the touchpad
 - `gestures`: a three-finger swipe on the touchpad switches tag

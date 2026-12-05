@@ -162,10 +162,17 @@ typedef struct {
     float title_height;
     int title_center;
     int title_close;
+    int title_maximize;
+    int title_buttons_always_visible;
+    int title_buttons_fullscreen;
+    int title_buttons_outside;
+    int title_button_size;
+    int title_button_gap;
     int title_close_radius;
     int title_close_proximity;
     int title_close_timeout;
     uint32_t title_close_color;
+    uint32_t title_maximize_color;
     uint32_t private_color;
     int always_private;
     uint32_t public_color;

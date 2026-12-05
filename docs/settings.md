@@ -162,10 +162,17 @@ Borders, gaps and title bars.
 | `titleheight` | `0` | Title bar height, as a multiple of the font height. `0` uses the font height plus 6 pixels. |
 | `titlecenter` | `true` | Center the title text. |
 | `titleclose` | `true` | Enable the close button on window title bars. Set to `false` to disable both the button and its click area. |
-| `titlecloseradius` | `-1` | Close button corner radius, in logical pixels. Negative values follow `cornerpx`, `0` gives square corners. The curve follows `cornerstyle`. |
-| `titlecloseproximity` | `8` | Distance from the button at which it appears, in logical pixels within its title bar. `0` requires hovering directly over the button. Click the button itself to close the window. |
-| `titleclosetimeout` | `250` | Milliseconds the button stays visible after the pointer leaves its reveal area. `0` hides it immediately. Revealing another button hides the previous one. |
+| `titlemaximize` | `true` | Enable the button that toggles fullscreen, using the same mode as `togglefullscreen`. |
+| `titlebuttonsalwaysvisible` | `false` | Keep the buttons visible on window title bars. |
+| `titlebuttonsfullscreen` | `true` | Show buttons as the pointer approaches the top-right corner of a fullscreen window. The fullscreen button restores the window. |
+| `titlebuttonsoutside` | `false` | Extend the reveal area outside the title bar, including the space around the window. In fullscreen the reveal area always extends around the buttons. |
+| `titlebuttonsize` | `0` | Side length of both buttons, in logical pixels, capped at the title bar height. `0` follows the font size. |
+| `titlebuttongap` | `-1` | Spacing between the buttons, in logical pixels. `-1` follows the font size and `0` puts the buttons side by side. |
+| `titlecloseradius` | `-1` | Corner radius of both buttons, in logical pixels. Negative values follow `cornerpx`, `0` gives square corners. The curve follows `cornerstyle`. |
+| `titlecloseproximity` | `8` | Distance from either button at which both appear, in logical pixels. `0` requires hovering directly over a button. |
+| `titleclosetimeout` | `250` | Milliseconds the buttons stay visible after the pointer leaves their reveal area. `0` hides them immediately. Revealing another window's buttons hides the previous ones. |
 | `titleclosecolor` | <img src="../.forgejo/assets/color-ff5f57.svg" width="12" height="12"> `#ff5f57ff` | Color of the close button. |
+| `titlemaximizecolor` | `#28c840ff` | Color of the fullscreen button. |
 | `privatetitle` | `{app}` | Shown instead of the title of a private window in screen sharing (title bar, tabs and bar), in the runner and in the window list given to other apps. Your screen keeps the real title. `{app}` is replaced by the app id. |
 | `privatecolor` | <img src="../.forgejo/assets/color-9b59f6.svg" width="12" height="12"> `#9b59f6ff` | Color of the dot marking a private window or hidden notifications. |
 | `alwaysprivate` | `false` | Every window opens private and `toggleprivate` makes it public instead, marked by a dot in `publiccolor`. Changing it on reload resets all the open windows. |

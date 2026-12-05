@@ -52,8 +52,15 @@ windows {
 	# times the font height, 0 for automatic
 	titleheight 0
 	titlecenter true
-	# false disables the close button
 	titleclose true
+	titlemaximize true
+	titlebuttonsalwaysvisible false
+	titlebuttonsfullscreen true
+	titlebuttonsoutside false
+	# px, 0 follows the font size
+	titlebuttonsize 0
+	# px between buttons, -1 follows the font size
+	titlebuttongap -1
 	# px, -1 follows cornerpx
 	titlecloseradius -1
 	# px around the button
@@ -61,6 +68,7 @@ windows {
 	# ms after leaving the button, 0 hides it at once
 	titleclosetimeout 250
 	titleclosecolor #ff5f57ff
+	titlemaximizecolor #28c840ff
 	privatecolor #9b59f6ff
 	# every window private, the dot marks public ones
 	alwaysprivate false
