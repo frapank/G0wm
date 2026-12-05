@@ -164,8 +164,9 @@ Borders, gaps and title bars.
 | `titleclose` | `true` | Enable the close button on window title bars. Set to `false` to disable both the button and its click area. |
 | `titlemaximize` | `true` | Enable the button that toggles fullscreen, using the same mode as `togglefullscreen`. |
 | `titlebuttonsalwaysvisible` | `false` | Keep the buttons visible on window title bars. |
-| `titlebuttonsfullscreen` | `true` | Show buttons as the pointer approaches the top-right corner of a fullscreen window. The fullscreen button restores the window. |
+| `titlebuttonsfullscreen` | `true` | Show buttons as the pointer approaches their corner in fullscreen. The fullscreen button restores the window. |
 | `titlebuttonsoutside` | `false` | Extend the reveal area outside the title bar, including the space around the window. In fullscreen the reveal area always extends around the buttons. |
+| `titlebuttonside` | `right` | Place both buttons on the `right` or `left` of the title bar and in the matching top corner in fullscreen. The close button is the one nearest the edge. |
 | `titlebuttonsize` | `0` | Side length of both buttons, in logical pixels, capped at the title bar height. `0` follows the font size. |
 | `titlebuttongap` | `-1` | Spacing between the buttons, in logical pixels. `-1` follows the font size and `0` puts the buttons side by side. |
 | `titlecloseradius` | `-1` | Corner radius of both buttons, in logical pixels. Negative values follow `cornerpx`, `0` gives square corners. The curve follows `cornerstyle`. |

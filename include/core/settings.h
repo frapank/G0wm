@@ -52,6 +52,7 @@ enum ColorScheme {
 }; /* color schemes */
 enum CornerStyle { CORNER_STYLE_NORMAL, CORNER_STYLE_SQUIRCLE }; /* corner curve */
 enum OpacityMode { OPACITY_MODE_NORMAL, OPACITY_MODE_BLUR };     /* opacity_type */
+enum TitleButtonSide { TITLE_BUTTON_RIGHT, TITLE_BUTTON_LEFT };
 enum GestureDirection {
     GESTURE_SWIPE_LEFT,
     GESTURE_SWIPE_RIGHT,
@@ -166,6 +167,7 @@ typedef struct {
     int title_buttons_always_visible;
     int title_buttons_fullscreen;
     int title_buttons_outside;
+    int title_button_side;
     int title_button_size;
     int title_button_gap;
     int title_close_radius;

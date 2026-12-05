@@ -398,6 +398,12 @@ static void settings_apply_look(LoadedSettings* loaded, const struct scfg_block*
 
 static void settings_apply_windows(LoadedSettings* loaded, const struct scfg_block* block)
 {
+    static const EnumEntry title_button_sides[] = {
+        { TITLE_BUTTON_RIGHT, "right" },
+        { TITLE_BUTTON_LEFT, "left" },
+        { 0, nullptr },
+    };
+
     if (!block)
         return;
     loaded->values.windows.border_width =
@@ -430,6 +436,9 @@ static void settings_apply_windows(LoadedSettings* loaded, const struct scfg_blo
         block, "titlebuttonsfullscreen", loaded->values.windows.title_buttons_fullscreen);
     loaded->values.windows.title_buttons_outside = settings_get_bool(
         block, "titlebuttonsoutside", loaded->values.windows.title_buttons_outside);
+    loaded->values.windows.title_button_side =
+        settings_get_enum(block, "titlebuttonside", title_button_sides,
+                          loaded->values.windows.title_button_side, "title button side");
     loaded->values.windows.title_button_size = (int)settings_get_bounded(
         block, "titlebuttonsize", 0, INT_MAX, loaded->values.windows.title_button_size);
     loaded->values.windows.title_button_gap = (int)settings_get_bounded(

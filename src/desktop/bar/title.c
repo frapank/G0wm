@@ -63,7 +63,7 @@ static double bar_title_button_gap(Monitor* monitor)
                    : round((double)gap * monitor->wlr_output->scale);
 }
 
-/* returns where the title text stops */
+/* space taken up by the buttons, including the inset from the edge */
 static int bar_title_buttons(WindowClient* client,
                              int width,
                              int height,
@@ -73,18 +73,22 @@ static int bar_title_buttons(WindowClient* client,
     const int size = bar_title_button_size(client->monitor, height);
     const int gap = (int)fmin(width, bar_title_button_gap(client->monitor));
     const bool enabled[] = { settings->windows.title_close, settings->windows.title_maximize };
-    int left = width;
-    int64_t x = (int64_t)width - font_height / 2 - size;
+    const bool on_left = settings->windows.title_button_side == TITLE_BUTTON_LEFT;
+    const int available = client->is_fullscreen ? width : (width - 1) / 2;
+    int reserved = 0;
+    int64_t inset = font_height / 2;
     for (int i = 0; i < TITLE_BUTTON_COUNT; i++) {
-        if (!enabled[i] || x < (client->is_fullscreen ? 0 : width / 2 + 1)) {
+        const int64_t inner = inset + size;
+        if (!enabled[i] || inner > available) {
             buttons[i] = (struct wlr_box){};
             continue;
         }
-        left = (int)x;
-        buttons[i] = (struct wlr_box){ left, (height - size) / 2, size, size };
-        x -= (int64_t)size + gap;
+        reserved = (int)inner;
+        buttons[i] = (struct wlr_box){ on_left ? (int)inset : width - reserved, (height - size) / 2,
+                                       size, size };
+        inset = inner + gap;
     }
-    return left;
+    return reserved;
 }
 
 static void bar_paint_title_buttons(Monitor* monitor,
@@ -120,13 +124,16 @@ static void bar_paint_title_bar(WindowClient* client, RenderBuffer* buffer, int 
     const uint32_t foreground = settings_scheme(scheme_index)[ColFg];
     const char* title = for_sharing ? privacy_share_title(client) : client_get_title(client);
     struct wlr_box buttons[TITLE_BUTTON_COUNT];
-    const int text_end = bar_title_buttons(client, buffer_width, buffer_height, buttons);
+    const int reserved = bar_title_buttons(client, buffer_width, buffer_height, buttons);
+    const bool on_left = settings->windows.title_button_side == TITLE_BUTTON_LEFT;
+    const int text_left = on_left ? reserved : 0;
+    const int text_end = on_left ? buffer_width : buffer_width - reserved;
     const int dot_size = MAX(monitor->draw_context->font->height / 3, 3);
 
     uint32_t private_dot_color;
     const int has_private_dot = bar_private_dot(client, &private_dot_color);
     const int dot_count = !!client->is_floating + has_private_dot;
-    int text_start = monitor->draw_context->font->height / 2 +
+    int text_start = text_left + monitor->draw_context->font->height / 2 +
                      dot_count * (dot_size + monitor->draw_context->font->height / 3);
     if (settings->windows.title_center) {
         const int text_width = (int)drwl_font_getwidth(monitor->draw_context, title);
@@ -139,9 +146,10 @@ static void bar_paint_title_bar(WindowClient* client, RenderBuffer* buffer, int 
     drwl_setscheme(monitor->draw_context,
                    for_sharing ? bar_opaque_scheme(scheme_index) : settings_scheme(scheme_index));
     if (text_end > text_start) {
-        drwl_text(monitor->draw_context, 0, 0, text_end, buffer_height, text_start, title, 0);
-        if (text_end < buffer_width)
-            drwl_rect(monitor->draw_context, text_end, 0, buffer_width - text_end, buffer_height, 1,
+        drwl_text(monitor->draw_context, text_left, 0, text_end - text_left, buffer_height,
+                  text_start - text_left, title, 0);
+        if (reserved)
+            drwl_rect(monitor->draw_context, on_left ? 0 : text_end, 0, reserved, buffer_height, 1,
                       1);
     } else {
         drwl_rect(monitor->draw_context, 0, 0, buffer_width, buffer_height, 1, 1);
@@ -478,7 +486,8 @@ void bar_place_title_bar(WindowClient* client)
                 strip_width = both_width;
         }
         slice_width = (int)fmin(slice_width, strip_width);
-        slice_x = client->geometry.width - slice_width;
+        if (settings->windows.title_button_side == TITLE_BUTTON_RIGHT)
+            slice_x = client->geometry.width - slice_width;
         height = monitor->titlebar_metrics.logical_height;
     } else if (monitor->layouts[monitor->selected_layout_index]->arrange == layout_tabbed &&
                !client->is_floating) {

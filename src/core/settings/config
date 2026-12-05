@@ -57,6 +57,7 @@ windows {
 	titlebuttonsalwaysvisible false
 	titlebuttonsfullscreen true
 	titlebuttonsoutside false
+	titlebuttonside right
 	# px, 0 follows the font size
 	titlebuttonsize 0
 	# px between buttons, -1 follows the font size
