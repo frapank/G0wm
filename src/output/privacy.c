@@ -680,7 +680,8 @@ static int privacy_private_boxes(Monitor* monitor, PrivacyMask* masks)
         }
         int x;
         int y;
-        if (client->title_scene_buffer && client->title_scene_buffer->node.enabled &&
+        if (!client->is_fullscreen && client->title_scene_buffer &&
+            client->title_scene_buffer->node.enabled &&
             wlr_scene_node_coords(&client->title_scene_buffer->node, &x, &y)) {
             /* the scene drops the title buffer once it is a texture */
             RenderBuffer* share_buffer = client->capture_buffer_pool[0];

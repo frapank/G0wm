@@ -52,9 +52,24 @@ windows {
 	# times the font height, 0 for automatic
 	titleheight 0
 	titlecenter true
-	# shown with the pointer over it
 	titleclose true
+	titlemaximize true
+	titlebuttonsalwaysvisible false
+	titlebuttonsfullscreen true
+	titlebuttonsoutside false
+	titlebuttonside right
+	# px, 0 follows the font size
+	titlebuttonsize 0
+	# px between buttons, -1 follows the font size
+	titlebuttongap -1
+	# px, -1 follows cornerpx
+	titlecloseradius -1
+	# px around the button
+	titlecloseproximity 8
+	# ms after leaving the button, 0 hides it at once
+	titleclosetimeout 250
 	titleclosecolor #ff5f57ff
+	titlemaximizecolor #28c840ff
 	privatecolor #9b59f6ff
 	# below 0 follows bartagdotround
 	privateround -1

@@ -398,6 +398,12 @@ static void settings_apply_look(LoadedSettings* loaded, const struct scfg_block*
 
 static void settings_apply_windows(LoadedSettings* loaded, const struct scfg_block* block)
 {
+    static const EnumEntry title_button_sides[] = {
+        { TITLE_BUTTON_RIGHT, "right" },
+        { TITLE_BUTTON_LEFT, "left" },
+        { 0, nullptr },
+    };
+
     if (!block)
         return;
     loaded->values.windows.border_width =
@@ -422,8 +428,31 @@ static void settings_apply_windows(LoadedSettings* loaded, const struct scfg_blo
         settings_get_bool(block, "titlecenter", loaded->values.windows.title_center);
     loaded->values.windows.title_close =
         settings_get_bool(block, "titleclose", loaded->values.windows.title_close);
+    loaded->values.windows.title_maximize =
+        settings_get_bool(block, "titlemaximize", loaded->values.windows.title_maximize);
+    loaded->values.windows.title_buttons_always_visible = settings_get_bool(
+        block, "titlebuttonsalwaysvisible", loaded->values.windows.title_buttons_always_visible);
+    loaded->values.windows.title_buttons_fullscreen = settings_get_bool(
+        block, "titlebuttonsfullscreen", loaded->values.windows.title_buttons_fullscreen);
+    loaded->values.windows.title_buttons_outside = settings_get_bool(
+        block, "titlebuttonsoutside", loaded->values.windows.title_buttons_outside);
+    loaded->values.windows.title_button_side =
+        settings_get_enum(block, "titlebuttonside", title_button_sides,
+                          loaded->values.windows.title_button_side, "title button side");
+    loaded->values.windows.title_button_size = (int)settings_get_bounded(
+        block, "titlebuttonsize", 0, INT_MAX, loaded->values.windows.title_button_size);
+    loaded->values.windows.title_button_gap = (int)settings_get_bounded(
+        block, "titlebuttongap", -1, INT_MAX, loaded->values.windows.title_button_gap);
+    loaded->values.windows.title_close_radius =
+        settings_get_int(block, "titlecloseradius", loaded->values.windows.title_close_radius);
+    loaded->values.windows.title_close_proximity = (int)settings_get_bounded(
+        block, "titlecloseproximity", 0, INT_MAX, loaded->values.windows.title_close_proximity);
+    loaded->values.windows.title_close_timeout = (int)settings_get_bounded(
+        block, "titleclosetimeout", 0, INT_MAX, loaded->values.windows.title_close_timeout);
     loaded->values.windows.title_close_color =
         settings_get_hex(block, "titleclosecolor", loaded->values.windows.title_close_color);
+    loaded->values.windows.title_maximize_color =
+        settings_get_hex(block, "titlemaximizecolor", loaded->values.windows.title_maximize_color);
     loaded->values.windows.private_color =
         settings_get_hex(block, "privatecolor", loaded->values.windows.private_color);
     loaded->values.windows.private_round = (float)fmin(

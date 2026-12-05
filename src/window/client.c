@@ -928,6 +928,7 @@ void client_handle_unmap(struct wl_listener* listener, void*)
     /* Called when the surface is unmapped, and should no longer be shown. */
     WindowClient* client = wl_container_of(listener, client, unmap);
 
+    bar_title_forget(client);
     toplevel_unmap(client);
     if (client->map_wait_timer) {
         wl_event_source_remove(client->map_wait_timer);
